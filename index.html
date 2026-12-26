@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoW Planner</title>
+<meta name="claude:search" content="Battle planner for the Roots of War (RoW) event in Call of Dragons, 30 against 30. Place alliance players on an illustrated green island map: halls H1 to H4, trees T1 to T4, guard towers and the central Lifestone, with coordinators for each side, rally leaders, garrisons and carriers, stage by stage. Copy the plan as chat text or an image. Works on phone and desktop in English, Russian and Turkish. Also known as a RoW strategy map.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#123134">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RoW Planner">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+:root{color-scheme:dark;--ink:#0b2224;--panel:#123134;--raise:#1c4548;--line:#2f6265;--text:#eef8f4;--mute:#a5c6c1;--turq:#4fd8c4;--carn:#ef7a5f;--gold:#f0bf52;--viol:#bda2ee}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:var(--text);font:14px/1.4 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--raise);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--mute)}
+button.main{background:var(--turq);color:#06231f;border-color:var(--turq);font-weight:600}
+button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#2b1c00;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+input,select,textarea{background:#0a1d1f;border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0}
+[hidden]{display:none!important}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+header .sp{flex:1}
+#side{width:150px}#pwhen{width:170px}#pname{width:140px;font-weight:600}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:6px 0 0 6px;margin:0}.seg button:last-child{border-radius:0 6px 6px 0}
+main.wide{grid-template-columns:minmax(0,1fr)!important}main.wide aside{display:none}
+main{flex:1;min-height:0;display:grid;grid-template-columns:336px minmax(0,1fr) 280px}
+aside{background:var(--panel);display:flex;flex-direction:column;min-height:0}
+#left{border-right:1px solid var(--line)}#right{border-left:1px solid var(--line);overflow:auto;padding:12px}
+.tools{padding:10px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:6px}.row>*{flex:1}
+h2{font-size:15px;margin:0}.mute{color:var(--mute)}.small{font-size:12px}
+#roster{flex:1;overflow:auto;padding:6px;min-height:120px}
+.pl{display:flex;align-items:center;gap:6px;padding:0 4px 0 0;border-radius:6px;border:1px solid transparent}
+.pl:hover{background:var(--raise)}.pl.on{border-color:var(--gold)}.pl.ally .nm{color:var(--mute)}.st{flex:none;width:74px;min-height:30px;padding:2px 4px;font-size:12px;border-radius:14px;margin-left:4px;background:none;color:var(--mute)}.st0{background:var(--turq);color:#06231f;border-color:var(--turq);font-weight:600}.st1{color:var(--gold);border-color:var(--gold)}
+.pl .hit{flex:1;min-width:0;background:none;border:0;text-align:left;padding:6px;display:flex;gap:6px;align-items:center;cursor:grab}
+.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.pw{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:3px;flex:none}.dot{width:9px;height:9px;border-radius:3px}
+.ed{background:none;border:0;padding:4px 6px;color:var(--mute)}
+#mid{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column}
+#bar{display:flex;flex-wrap:wrap;gap:8px;padding:8px 10px;align-items:center;border-bottom:1px solid var(--line)}
+#map{flex:1;min-height:0;width:100%;display:block;background:#0a3039;touch-action:none;cursor:grab;user-select:none}
+#map.arrow{cursor:crosshair}#map [data-b]{cursor:pointer}
+#table{flex:1;overflow:auto;padding:10px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:7px 9px;border-bottom:1px solid var(--line)}th{position:sticky;top:-10px;background:var(--ink)}
+.role{border:1px solid var(--line);border-radius:8px;margin-top:8px;padding:8px;cursor:pointer}
+.role.act{border-color:var(--gold);background:var(--raise)}.role.over{border-color:var(--turq)}
+.role .rh{background:none;border:0;padding:0;width:100%;text-align:left;font-weight:600;display:flex;gap:7px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chip{border-radius:5px;padding:2px 2px 2px 8px;display:flex;align-items:center;max-width:100%;font-weight:600}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip button{background:none;border:0;color:inherit;padding:0 7px;font-size:16px;line-height:1.3}
+#right textarea{width:100%;margin-top:4px;resize:vertical}
+ul.chk{padding:0;list-style:none;margin:8px 0}.chk li{padding:6px 0;border-bottom:1px solid var(--line)}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;width:min(620px,94vw);padding:18px}
+dialog::backdrop{background:#060b18bb}dialog textarea{width:100%}
+dialog .foot{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+label.f{display:block;margin-top:10px}label.f>input,label.f>select{width:100%;margin-top:3px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#f4f6fb;color:#101b33;padding:8px 14px;border-radius:8px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+@media(max-width:940px){body{height:auto}main{display:block}#mid{height:75vh}#roster{max-height:340px}aside{border:0!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#acts{display:contents}#menu,#nav{display:none}
+#png{display:block;width:100%;max-height:60vh;object-fit:contain;margin-top:10px;background:#0a1d1f}
+@media(max-width:820px),(max-height:500px){
+html,body{height:100dvh;overflow:hidden;overscroll-behavior:none}
+input,select,textarea{font-size:16px}button{min-height:40px}
+header{padding:6px 8px;position:relative;z-index:5}#pname{flex:1;width:0}header .sp{display:none}#menu{display:block}
+#acts{display:none;position:absolute;left:0;right:0;top:100%;padding:10px;background:var(--panel);border-bottom:1px solid var(--line);grid-template-columns:1fr 1fr;gap:8px;max-height:80dvh;overflow:auto;box-shadow:0 14px 30px #0009}
+header.open #acts{display:grid}#acts .sp{display:none}#acts>input,#acts>select{grid-column:1/-1;width:100%}
+#nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--panel);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+#nav button{background:none;border:0;color:var(--mute);min-height:44px;padding:4px;overflow:hidden;text-overflow:ellipsis}#nav button[aria-pressed=true]{background:var(--raise);color:var(--gold)}
+main,main.wide{display:flex;flex-direction:column;min-height:0}aside{display:none!important;border:0!important;height:auto}
+#mid{height:auto;flex:1;min-height:0;order:-1}#right{order:0}#left{order:1}.chip button{min-height:30px}#bar{flex-wrap:nowrap;overflow-x:auto;padding:6px 8px;scrollbar-width:none}#bar>*{flex:none}#bWide,#zi,#zo,[data-view],#bar .vs{display:none!important}#zr{border-radius:6px!important}
+[data-tab=team] #mid,[data-tab=check] #mid{display:none}
+[data-tab=team] #left,[data-tab=check] #right{display:flex!important;flex:1;min-height:0}[data-tab=check] #right{display:block!important}
+#roster{max-height:none}
+[data-tab=map].sel #mid{flex:0 0 34dvh}[data-tab=map].sel #right{display:block!important;flex:0 1 auto;max-height:33dvh;padding:8px 10px;border-top:1px solid var(--line)!important}
+[data-tab=map].sel #left{display:flex!important;flex:1;border-top:1px solid var(--line)!important}[data-tab=map].sel .tools{display:none}
+[data-tab=map].sel #roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));align-content:start;gap:4px;padding:6px;min-height:0}[data-tab=map].sel .ed{display:none}[data-tab=map].sel .pl{background:var(--raise);min-width:0}
+.sel .info{display:none}.role{margin-top:5px;padding:4px 8px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.role .rh{width:auto;min-height:32px}.role .rh .small,.role .hint{display:none}.chips{margin:0}
+#right textarea{height:44px}label.f{margin-top:6px}
+#table{padding:6px}th,td{padding:6px;font-size:13px;min-width:92px}
+dialog{max-height:92dvh;overflow:auto;padding:14px}#toast{bottom:76px;width:max-content;max-width:92vw;text-align:center}}
+@media(max-height:500px) and (min-width:560px){[data-tab=map].sel main{flex-direction:row}[data-tab=map].sel #right{border-top:0!important}[data-tab=map].sel #left{border-top:0!important}[data-tab=map].sel #mid{flex:1 1 40%}[data-tab=map].sel #right{flex:0 0 34%;max-height:none}[data-tab=map].sel #left{flex:0 0 26%}[data-tab=map].sel #roster{grid-template-columns:1fr}}
+.tm{border-top:1px solid var(--line);padding:10px 0}.tm .row{margin-top:7px}.tm button{white-space:normal;padding:6px}
+.ic{flex:none;vertical-align:middle}.tt{display:flex;gap:2px;align-items:center}.chip{padding-left:2px}.chip .tb{padding:0 5px 0 2px;display:flex}
+.tp{border:0;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tp legend{margin-bottom:5px;font-weight:600}
+.tp label{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:12px;text-align:center;overflow-wrap:anywhere;line-height:1.2}
+.tp input{position:absolute;opacity:0;pointer-events:none}.tp label:has(:checked){border-color:var(--gold);background:var(--raise)}.tp label:has(:focus-visible){outline:2px solid var(--gold)}
+@media(max-width:820px),(max-height:500px){[data-tab=map].sel .pw{display:none}}
+
+#fab{display:none}.pn{white-space:pre}
+@media(max-width:820px),(max-height:500px){
+body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+header{flex-wrap:nowrap;gap:8px;padding:6px 8px}#pname,#lang{flex:none}
+#phases{flex:1;min-width:0}#phases button{flex:1 1 auto;white-space:normal;font-size:13px;line-height:1.15;padding:4px 5px;min-height:44px;min-width:0}.pn{white-space:normal}
+#menu{min-height:44px;flex:none}#bar{display:none!important}
+#fab{display:flex;flex-direction:column;gap:8px;position:absolute;right:10px;bottom:10px}#fab button{width:48px;height:48px;padding:0;display:grid;place-items:center;border-radius:12px;background:#123134ee}#fab button[aria-pressed=true]{background:var(--gold)}.sel #fab{display:none}#map[hidden]~#fab{display:none}
+[data-tab=map].sel .tools{display:block!important;padding:6px;border:0}[data-tab=map].sel .tools>*{display:none!important}[data-tab=map].sel .tools>#q{display:block!important;width:100%;min-height:40px}
+[data-tab=map].sel #roster{padding-top:0}
+.chip button{min-height:40px!important;min-width:38px}.chip .tb{align-items:center;justify-content:center}.role .rh{min-height:40px}.hit{min-height:44px}.ed{min-width:44px;min-height:44px;font-size:17px}
+input[type=checkbox]{width:22px!important;height:22px;vertical-align:middle}
+dialog .foot{position:sticky;bottom:-14px;background:var(--panel);margin:12px -14px -14px;padding:10px 14px;border-top:1px solid var(--line)}
+.tp{margin-top:10px;gap:5px}.tp label{padding:5px 1px;gap:2px}
+}
+@media(max-height:500px) and (min-width:500px){
+body{display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+header{grid-area:1/1;flex-direction:column;align-items:stretch;border:0;padding:6px;gap:6px}.pn{display:none}#phases{flex:none}#phases button{flex:1;min-height:40px;font-size:15px;font-weight:600}#menu{min-height:40px}
+#acts{position:fixed;left:104px;top:0;right:0;max-height:100dvh;grid-template-columns:1fr 1fr 1fr}
+#nav{grid-area:2/1;grid-template-columns:1fr;border:0;padding:0 6px 6px;overflow:auto;align-content:start}#nav button{min-height:40px}
+main,main.wide{grid-area:1/2/3/3;height:100dvh}
+.tp{grid-template-columns:repeat(7,minmax(0,1fr))}
+}
+@media(max-width:820px),(max-height:500px){.st{min-height:40px;border-radius:20px}[data-tab=map].sel .st{display:none}}
+</style>
+</head>
+<body>
+<div id="nojs" style="position:fixed;inset:0;z-index:99;background:#0b2224;color:#eef8f4;padding:130px 24px 24px;font-size:18px;line-height:1.45;overflow:auto">
+<p style="color:#4fd8c4;font-weight:700;font-size:22px">RoW Planner</p>
+<p>Это только предпросмотр файла. Открой его в Chrome, Edge или Safari.</p>
+<p>This is only a file preview. Open the file in Chrome, Edge or Safari.</p>
+<p>Bu yalnızca dosya önizlemesi. Dosyayı Chrome, Edge veya Safari ile aç.</p></div>
+<script>document.getElementById("nojs").remove()</script>
+<header>
+  <input id="pname" aria-label="Название плана" placeholder="Название плана" maxlength="60">
+  <select id="lang" aria-label="Language"><option value="en">English</option><option value="ru">Русский</option><option value="tr">Türkçe</option></select>
+  <button id="menu" aria-expanded="false">Меню</button>
+  <div id="acts"><input id="pwhen" type="datetime-local" aria-label="Дата и время боя">
+  <select id="side" aria-label="Наша сторона"><option value="lucia">Мы синие, Lucia (слева вверху)</option><option value="yaen">Мы золотые, Yaen (справа внизу)</option></select>
+  <span class="sp"></span>
+  <button id="undo" title="Ctrl+Z">Отменить</button>
+  <button id="bText" class="main">Текст для чата</button>
+  <button id="bPng">Картинка PNG</button>
+  <button id="bTeams">Команды</button>
+  <button id="bSave">Сохранить файл</button>
+  <button id="bOpen">Открыть</button>
+  <button id="bNew">Новый план</button>
+  </div><input type="file" id="file" accept=".json,application/json" hidden>
+</header>
+<main>
+  <aside id="left">
+    <div class="tools">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Игроки</h2><span id="cnt" class="small mute"></span></div>
+      <div class="row"><button id="bAdd">Добавить</button><button id="bBulk">Вставить список</button></div>
+      <input id="q" type="search" placeholder="Поиск по нику" aria-label="Поиск по нику">
+      <div class="row">
+        <select id="flt" aria-label="Фильтр"><option value="all">Все</option><option value="team">Основа и замена</option><option value="ally">Остальной альянс</option><option value="free">Без задачи</option><option value="busy">С задачей</option></select>
+        <select id="srt" aria-label="Сортировка"><option value="power">По силе</option><option value="name">По нику</option><option value="add">По порядку</option></select>
+      </div>
+    </div>
+    <div id="roster"></div>
+  </aside>
+  <section id="mid">
+    <div id="bar">
+      <div class="seg" id="phases"></div>
+      <div class="seg vs"><button data-view="map">Карта</button><button data-view="table">По игрокам</button></div>
+      <button id="bArrow">Стрелки</button>
+      <button id="bCopy">Взять из прошлого этапа</button>
+      <button id="bClear">Очистить этап</button>
+      <div class="seg"><button id="zi" aria-label="Приблизить">+</button><button id="zo" aria-label="Отдалить">−</button><button id="zr">Вся карта</button></div>
+      <button id="bWide" aria-pressed="false">Широкая карта</button>
+    </div>
+    <svg id="map" viewBox="0 0 1600 1040" role="group" aria-label="Карта Roots of War"></svg>
+    <div id="table" hidden></div>
+    <div id="fab"><button id="fArrow" aria-label="Стрелки"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M9 5h10v10"/></svg></button><button id="fAll" aria-label="Вся карта"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+  </section>
+  <aside id="right"></aside>
+</main>
+<nav id="nav"><button data-tab="map">Карта</button><button data-tab="team">Игроки</button><button data-tab="table">Задачи</button><button data-tab="check">Проверка</button></nav>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), K=1.385, OY=45, W=1600, H=1040, FONT="Segoe UI, Roboto, Arial, sans-serif";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* координаты сняты с карты 1155x668: зал H, дерево T, башня G, центр, стороны */
+const HT=(i,x,y)=>["h"+i,"hall",x,y,`H${i} · Зал`,`H${i} · Hall`,`H${i} · Salon`],TT=(i,x,y)=>["t"+i,"tree",x,y,`T${i} · Дерево`,`T${i} · Tree`,`T${i} · Ağaç`],GT=(i,x,y)=>["g"+i,"tower",x,y,`G${i} · Башня`,`G${i} · Tower`,`G${i} · Kule`];
+const B=[HT(1,245,430),HT(2,526,360),HT(3,596,153),HT(4,815,86),TT(1,283,272),TT(2,472,477),TT(3,654,68),TT(4,890,268),
+GT(1,286,108),GT(2,389,98),GT(3,811,420),GT(4,929,402),
+["mid","stone",565,238,"MID · Камень жизни","MID · Lifestone","MID · Yaşam Taşı"],
+["s1","lane",92,350,"Сторона 1","Side 1","Taraf 1"],["s2","lane",1050,165,"Сторона 2","Side 2","Taraf 2"]
+].map(([id,t,x,y,ru,en,tr])=>({id,t,x:Math.round(x*K),y:Math.round(y*K+OY),ru,en,tr}));
+const BY=Object.fromEntries(B.map(b=>[b.id,b]));
+const DICT={"Гарнизон":["Garrison","Garnizon"],"Ралли":["Rally","Ralli"],"Поле":["Field","Saha"],"Чем собирает ралли":["Rally troops","Ralli birliği"],"Чем стоит в гарнизоне":["Garrison troops","Garnizon birliği"],"Чем идёт: {0}":["Troops: {0}","Birlik: {0}"],"Выбрать войска: ":["Choose troops: ","Birlik seç: "],"Не выбрано":["Not chosen","Seçilmedi"],"Выбор сохранится у игрока, и в следующий раз значок поставится сам.":["The choice is saved for the player, so next time the icon is set by itself.","Seçim oyuncuya kaydedilir, bir dahaki sefere simge kendiliğinden gelir."],"не выбраны войска: {0}":["troops not chosen: {0}","birlik seçilmedi: {0}"],
+"Команды":["Teams","Takımlar"],"Сохранённые команды":["Saved teams","Kayıtlı takımlar"],"Название команды":["Team name","Takım adı"],"Сохранить текущую":["Save current","Mevcut olanı kaydet"],"Сохраняются игроки, мощь, войска и расстановка. Если название уже есть, команда обновится.":["Players, power, troops and assignments are saved. If the name exists, that team is updated.","Oyuncular, güç, birlikler ve yerleşim kaydedilir. Aynı ad varsa o takım güncellenir."],"Пока ничего не сохранено.":["Nothing saved yet.","Henüz kayıt yok."],"игроков: {0}":["players: {0}","oyuncu: {0}"],"Только состав":["Roster only","Sadece kadro"],"С расстановкой":["With assignments","Yerleşimle"],"Удалить":["Delete","Sil"],"Точно удалить?":["Delete for sure?","Silinsin mi?"],"Команда сохранена: {0}":["Team saved: {0}","Takım kaydedildi: {0}"],"Команда загружена. Вернуть: «Отменить»":["Team loaded. Use Undo to go back","Takım yüklendi. Dönmek için: Geri al"],"Сначала добавь игроков":["Add players first","Önce oyuncu ekle"],"Не получилось сохранить: память браузера недоступна":["Could not save: browser storage is unavailable","Kaydedilemedi: tarayıcı belleği kullanılamıyor"],"Команда":["Team","Takım"],
+"Название плана":["Plan name","Plan adı"],
+"Дата и время боя":["Battle date and time","Savaş tarihi ve saati"],
+"Наша сторона":["Our side","Bizim taraf"],
+"Мы синие, Lucia (слева вверху)":["We are blue, Lucia (top left)","Biz mavi, Lucia (sol üst)"],
+"Мы золотые, Yaen (справа внизу)":["We are gold, Yaen (bottom right)","Biz altın, Yaen (sağ alt)"],
+"Масштаб: два пальца. «Вся карта» внизу справа. Один игрок может стоять в нескольких зданиях разными маршами.":["Zoom with two fingers. “Whole map” is at the bottom right. One player can be in several buildings with different marches.","İki parmakla yakınlaştır. “Tüm harita” sağ altta. Bir oyuncu farklı yürüyüşlerle birden fazla binada olabilir."],
+"Нажми на здание, выбери роль, затем нажимай на ники.":["Tap a building, pick a role, then tap player names.","Bir binaya dokun, rol seç, sonra oyuncu adlarına dokun."],
+"Меню":["Menu","Menü"],
+"Отменить":["Undo","Geri al"],
+"Текст для чата":["Chat text","Sohbet metni"],
+"Картинка PNG":["PNG image","PNG resim"],
+"Сохранить файл":["Save file","Dosyayı kaydet"],
+"Открыть":["Open","Aç"],
+"Новый план":["New plan","Yeni plan"],
+"Игроки":["Players","Oyuncular"],
+"Добавить":["Add","Ekle"],
+"Вставить список":["Paste list","Liste yapıştır"],
+"Поиск по нику":["Search by name","İsimle ara"],
+"Фильтр":["Filter","Filtre"],
+"Сортировка":["Sorting","Sıralama"],
+"Все":["All","Hepsi"],
+"Без задачи":["No task","Görevsiz"],
+"С задачей":["Has a task","Görevli"],
+"Замена":["Sub","Yedek"],"Основа":["Main","Asıl"],"Альянс":["Alliance","İttifak"],"Основа и замена":["Main and subs","Asıl ve yedek"],"Остальной альянс":["Rest of alliance","İttifakın kalanı"],"Состав":["Lineup","Kadro"],"Сменить состав: ":["Change lineup: ","Kadroyu değiştir: "],"Основа уже полная, 30 человек":["Main lineup is full, 30 players","Asıl kadro dolu, 30 kişi"],
+"По силе":["By power","Güce göre"],
+"По нику":["By name","İsme göre"],
+"По порядку":["As added","Ekleme sırası"],
+"Карта":["Map","Harita"],
+"Задачи":["Tasks","Görevler"],
+"Проверка":["Check","Kontrol"],
+"По игрокам":["By player","Oyuncuya göre"],
+"По зданиям":["By building","Binaya göre"],
+"Стрелки":["Arrows","Oklar"],
+"Взять из прошлого этапа":["Copy previous phase","Önceki aşamadan al"],
+"Очистить этап":["Clear phase","Aşamayı temizle"],
+"Приблизить":["Zoom in","Yakınlaştır"],
+"Отдалить":["Zoom out","Uzaklaştır"],
+"Вся карта":["Whole map","Tüm harita"],
+"Широкая карта":["Wide map","Geniş harita"],
+"Карта Roots of War":["Roots of War map","Roots of War haritası"],
+"основа {0}/30, замена {1}/10":["main {0}/30, subs {1}/10","asıl {0}/30, yedek {1}/10"],
+"Без задачи на этом этапе":["No task in this phase","Bu aşamada görevi yok"],
+"Изменить: ":["Edit: ","Düzenle: "],
+"Убрать: ":["Remove: ","Kaldır: "],
+"Никого не найдено.":["Nobody found.","Kimse bulunamadı."],
+"Список пуст. Вставь ники участников, по одному в строке.":["The list is empty. Paste player names, one per line.","Liste boş. Oyuncu adlarını her satıra bir tane olacak şekilde yapıştır."],
+"в ралли нет лидера":["rally has no leader","rallinin lideri yok"],
+"не назначен капитан гарнизона":["no garrison captain","garnizon kaptanı yok"],
+"два капитана гарнизона":["two garrison captains","iki garnizon kaptanı var"],
+"Как расставить":["How to assign","Nasıl yerleştirilir"],
+"Нажми на здание, выбери роль, затем нажимай на ники. На компьютере ник можно перетащить прямо на здание.":["Tap a building, pick a role, then tap player names. On a computer you can also drag a name onto a building.","Bir binaya dokun, rol seç, sonra oyuncu adlarına dokun. Bilgisayarda adı doğrudan binaya sürükleyebilirsin."],
+"Масштаб: колесо мыши или два пальца. Один игрок может стоять в нескольких зданиях разными маршами.":["Zoom with the mouse wheel or two fingers. One player can be in several buildings with different marches.","Fare tekerleği veya iki parmakla yakınlaştır. Bir oyuncu farklı yürüyüşlerle birden fazla binada olabilir."],
+"Проверка этапа {0}":["Phase {0} check","{0}. aşama kontrolü"],
+"Без задачи ({0}): ":["No task ({0}): ","Görevsiz ({0}): "],
+"Все игроки основы расставлены, лидеры назначены.":["All main players are placed and leaders are set.","Tüm asıl oyuncular yerleştirildi, liderler belli."],
+"Появится, когда добавишь игроков.":["Appears once you add players.","Oyuncu ekleyince görünecek."],
+"Закрыть":["Close","Kapat"],
+"Очки: первый захват {0}, удержание {1} в минуту":["Points: first capture {0}, holding {1} per minute","Puan: ilk ele geçirme {0}, tutma dakikada {1}"],
+"Доставка камня: от 3000 очков, с каждой доставкой больше. Несут только летающие, на доставку 15 минут":["Stone delivery: from 3000 points, more with each delivery. Flying units only, 15 minutes to deliver","Taş teslimi: 3000 puandan başlar, her teslimde artar. Yalnızca uçan birlikler, teslim süresi 15 dakika"],
+"Откроется на этапе {0}":["Opens in phase {0}","{0}. aşamada açılır"],
+"Нажми на ник в списке":["Tap a name in the list","Listeden bir ada dokun"],
+"Заметка":["Note","Not"],
+"Например: ралли сразу после старта, потом подкрепить T1":["For example: rally right after the start, then reinforce T1","Örnek: başlar başlamaz ralli, sonra T1 takviye"],
+"Игрок":["Player","Oyuncu"],
+"замена":["substitute","yedek"],
+"нет задачи":["no task","görev yok"],
+"Сначала добавь игроков.":["Add players first.","Önce oyuncu ekle."],
+"Сначала выбери здание на карте":["Pick a building on the map first","Önce haritadan bir bina seç"],
+"Тяни по карте, чтобы нарисовать. Нажми на стрелку, чтобы удалить":["Drag on the map to draw. Tap an arrow to delete it","Çizmek için haritada sürükle. Silmek için oka dokun"],
+"Этап {0} скопирован сюда. Вернуть: «Отменить»":["Phase {0} copied here. Use Undo to go back","{0}. aşama buraya kopyalandı. Dönmek için: Geri al"],
+"Этап очищен. Вернуть: «Отменить»":["Phase cleared. Use Undo to go back","Aşama temizlendi. Dönmek için: Geri al"],
+"Новый план, состав сохранён. Вернуть: «Отменить»":["New plan, roster kept. Use Undo to go back","Yeni plan, kadro korundu. Dönmek için: Geri al"],
+"Изменить игрока":["Edit player","Oyuncuyu düzenle"],
+"Новый игрок":["New player","Yeni oyuncu"],
+"Ник":["Name","İsim"],
+"Сила, млн":["Power, millions","Güç, milyon"],
+"Войска":["Troops","Birlikler"],
+"Не указан":["Not set","Belirtilmedi"],
+"Пехота":["Infantry","Piyade"],
+"Конница":["Cavalry","Süvari"],
+"Лучники":["Archers","Okçu"],
+"Смешанный":["Mixed","Karışık"],
+"Пех":["Inf","Piy"],
+"Кон":["Cav","Süv"],
+"Луч":["Arc","Okç"],
+"Микс":["Mix","Karma"],
+"В замене":["Substitute","Yedek"],
+"Удалить игрока":["Delete player","Oyuncuyu sil"],
+"Отмена":["Cancel","Vazgeç"],
+"Сохранить":["Save","Kaydet"],
+"Игрок удалён. Вернуть: «Отменить»":["Player deleted. Use Undo to go back","Oyuncu silindi. Dönmek için: Geri al"],
+"Один ник в строке. Силу в миллионах можно дописать через запятую. После 30 человек остальные попадут в замену, а после 10 замен в альянс.":["One name per line. You can add power in millions after a comma. After 30 players the next 10 become substitutes and the rest go to the alliance list.","Her satıra bir isim. Virgülden sonra milyon olarak güç ekleyebilirsin. 30 kişiden sonraki 10 kişi yedeğe, kalanlar ittifak listesine gider."],
+"Список игроков":["Player list","Oyuncu listesi"],
+"Добавлено игроков: {0}":["Players added: {0}","Eklenen oyuncu: {0}"],
+"Этап":["Phase","Aşama"],
+"Все этапы":["All phases","Tüm aşamalar"],
+"Группировка":["Grouping","Gruplama"],
+"Язык":["Language","Dil"],
+"Текст плана":["Plan text","Plan metni"],
+"Скопировать":["Copy","Kopyala"],
+"Скопировано":["Copied","Kopyalandı"],
+"Выдели и скопируй вручную":["Select and copy manually","Seçip elle kopyala"],
+"Нет назначений":["No assignments","Atama yok"],
+"наш лагерь":["our camp","bizim kamp"],
+"противник":["enemy","düşman"],
+"Синие":["Blue","Mavi"],
+"Золотые":["Gold","Altın"],
+"Координатор":["Co-ordinator","Koordinatör"],"Несёт камень":["Carrier","Taşıyıcı"],"Лунамбрит":["Lunambrite","Lunambrit"],"Бегемот":["Behemoth","Behemot"],"Маги":["Mages","Büyücü"],"Летающие":["Flying","Uçan"],"не назначен координатор":["no co-ordinator","koordinatör yok"],"камень могут нести только летающие: {0}":["only flying units can carry the stone: {0}","taşı yalnızca uçan birlikler taşır: {0}"],"некому нести камень":["nobody carries the stone","taşı taşıyacak kimse yok"],"Координатор, отряд поля, сборщики и бегемот этой стороны":["Co-ordinator, field squad, gatherers and Behemoth of this side","Bu tarafın koordinatörü, saha ekibi, toplayıcıları ve behemotu"],
+"Картинка этапа {0}":["Phase {0} image","{0}. aşama resmi"],
+"На телефоне можно удерживать картинку, чтобы сохранить или отправить.":["On a phone, press and hold the image to save or share it.","Telefonda kaydetmek veya paylaşmak için resme basılı tut."],
+"Скачать":["Download","İndir"],
+"Не получилось создать картинку":["Could not create the image","Resim oluşturulamadı"],
+"Файл сохранён":["File saved","Dosya kaydedildi"],
+"Здесь сохранить файл нельзя. Открой программу из файла":["Saving is not available here. Open the app from its file","Burada dosya kaydedilemiyor. Uygulamayı dosyasından aç"],
+"План открыт":["Plan opened","Plan açıldı"],
+"Это не файл плана RoW Planner":["This is not an RoW Planner file","Bu bir RoW Planner dosyası değil"],
+"Ралли сразу после старта":["Rally right after the start","Başlar başlamaz ralli"]};
+const LG=["en","ru","tr"];
+const tr=(k,...a)=>{const d=DICT[k],i=LG.indexOf(U.lang);return ((i===1||!d)?k:d[i?1:0]).replace(/\{(\d)\}/g,(m,n)=>a[n])};
+const inL=(L,f)=>{const o=U.lang;U.lang=L;try{return f()}finally{U.lang=o}};
+const PTS={tower:[80,30],tree:[400,80],hall:[750,150]};
+const OPEN={tower:0,tree:0,hall:0,stone:0,lane:0};
+const R={rl:{ru:"Лидер ралли",en:"Rally leader",tr:"Ralli lideri",bg:"#a8321f",fg:"#ffffff",c:0},rj:{ru:"Участники ралли",en:"Rally members",tr:"Ralli üyeleri",bg:"#f8dbd1",fg:"#6b1d10",c:0},
+gl:{ru:"Капитан гарнизона",en:"Garrison captain",tr:"Garnizon kaptanı",bg:"#0c625d",fg:"#ffffff",c:1},gj:{ru:"Гарнизон",en:"Garrison",tr:"Garnizon",bg:"#cfece8",fg:"#07413d",c:1},
+fd:{ru:"Поле и эскорт",en:"Field / escort",tr:"Saha / eskort",bg:"#e8dcf8",fg:"#43256b",c:1}};
+Object.assign(R,{co:{ru:"Координатор",en:"Co-ordinator",tr:"Koordinatör",c:1},kr:{ru:"Несёт камень",en:"Stone carrier",tr:"Taş taşıyıcı",c:1},lg:{ru:"Сбор лунамбрита",en:"Lunambrite gathering",tr:"Lunambrit toplama",c:1},bh:{ru:"Призыв бегемота",en:"Behemoth summoner",tr:"Behemot çağırma",c:1}});
+R.fd={ru:"Поле и эскорт",en:"Field / escort",tr:"Saha / eskort",c:1};
+const RK=["co","rl","rj","gl","gj","kr","fd","lg","bh"], PH={ru:["Старт","Камень жизни","Удержание"],en:["Opening","Lifestone","Hold"],tr:["Başlangıç","Yaşam Taşı","Tutma"]};
+/* какие роли есть у точки */
+const RS=b=>b.t==="lane"?["co","fd","lg","bh"]:b.t==="stone"?["co","kr","fd"]:["rl","rj","gl","gj","fd"];
+const LEAD=r=>r==="rl"||r==="gl"||r==="co", MARCH=r=>r!=="co"&&r!=="bh";
+const TP=["inf","cav","arc","mag","fly","mix"],TN={inf:"Пехота",cav:"Конница",arc:"Лучники",mag:"Маги",fly:"Летающие",mix:"Микс"};
+/* значки войск и ролей, поле 24x24 с центром в нуле */
+const w2='fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"',bd=(c,g)=>`<circle r="11" fill="${c}" stroke="#fff" stroke-width="1.6"/>${g}`;
+const G={
+inf:bd("#2465d6",'<path d="M0 -7.500 6.500 -5V.5C6.500 4.500 3.500 7 0 8.500C-3.500 7 -6.500 4.500 -6.500 .5V-5Z" fill="#fff"/><path d="M0 -5V6M-4.500 -1H4.500" stroke="#2465d6" stroke-width="2"/>'),
+cav:bd("#c8590c",'<path d="M-5 7.500C-5 3.500 -2 2 -2 -.5L-5.500 1.200 -7.500 -1.200 -3 -5.500 -2.500 -8 -.3 -6.200C4.800 -5.800 6.800 -1 6 7.500Z" fill="#fff"/><circle cx="-1.800" cy="-3.200" r="1" fill="#c8590c"/>'),
+arc:bd("#3d8f1f",`<path d="M-1.500 -7.500C6.500 -5 6.500 5 -1.500 7.500" ${w2}/><path d="M-1.500 -7.500V7.500" fill="none" stroke="#fff" stroke-width="1"/><path d="M-7.500 0H7M4.300 -2.700 7.300 0 4.300 2.700" ${w2}/>`),
+mag:bd("#8a3fc4",`<path d="M-7 8 1.500 -.5" ${w2}/><path d="M3 -9 4.600 -4.600 9 -3 4.600 -1.400 3 3 1.400 -1.400 -3 -3 1.400 -4.600Z" fill="#fff"/>`),
+fly:bd("#1590ad",'<path d="M0 6C-1 1 -4 -1 -9 -1C-7.500 -5 -3 -6 0 -1.500C3 -6 7.500 -5 9 -1C4 -1 1 1 0 6Z" fill="#fff"/>'),
+mix:bd("#59626f",'<circle cy="-4" r="2.700" fill="#fff"/><circle cx="-4" cy="3" r="2.700" fill="#fff"/><circle cx="4" cy="3" r="2.700" fill="#fff"/>'),
+none:'<circle r="10" fill="#000" fill-opacity=".25" stroke="#fff" stroke-width="1.6" stroke-dasharray="3.500 3"/><path d="M0 -4V4M-4 0H4" stroke="#fff" stroke-width="2"/>',
+r:'<g stroke-linecap="round"><path d="M-8 -9 6 6M8 -9 -6 6" stroke="#ffd9cf" stroke-width="3.400"/><path d="M2 8.500 8.500 2M-2 8.500 -8.500 2" stroke="#f0bf52" stroke-width="2.600"/><path d="M6 6 9.500 9.500M-6 6 -9.500 9.500" stroke="#f0bf52" stroke-width="3"/></g>',
+g:'<path d="M-9 10V-9H-5V-5.500H-2V-9H2V-5.500H5V-9H9V10H3V4.500A3 3 0 0 0 -3 4.500V10Z" fill="#a9f3e8"/>',
+f:'<path d="M-6 10V-10" stroke="#e3d4ff" stroke-width="2.600" stroke-linecap="round"/><path d="M-5 -9.500 9 -5 -5 0Z" fill="#c9acff"/>',
+c:'<path d="M-9 7V-6L-4 -1 0 -9 4 -1 9 -6V7Z" fill="#ffd76a"/>',
+k:'<path d="M0 -10 7 -2 0 10 -7 -2Z" fill="#8dffc1" stroke="#fff" stroke-width="1.500"/>',
+l:'<path d="M0 -10C6 -2 7 1 7 4A7 6 0 0 1 -7 4C-7 1 -6 -2 0 -10Z" fill="#7fd0ff"/>',
+b:'<path d="M-8 9C-9 -2 -5 -5 -8 -10C-2 -9 -1 -6 0 -6S2 -9 8 -10C5 -5 9 -2 8 9L3 5H-3Z" fill="#ffb27a"/>'};
+const gi=(k,x,y,z)=>`<g transform="translate(${x} ${y}) scale(${z/24})">${G[k]}</g>`,ic=(k,z=20)=>`<svg class="ic" width="${z}" height="${z}" viewBox="-12 -12 24 24" aria-hidden="true">${G[k]}</svg>`;
+const kd=r=>r[0]==="g"?"g":"r",HN={c:"Координатор",r:"Ралли",g:"Гарнизон",k:"Несёт камень",f:"Поле",l:"Лунамбрит",b:"Бегемот"},HC={c:"#ffd76a",r:"#ffb8a6",g:"#a9f3e8",k:"#8dffc1",f:"#d9c6ff",l:"#a9dfff",b:"#ffc79d"};
+const LS="row-planner-v1";
+const blank=()=>({v:1,rv:0,name:"",when:"",side:"lucia",lang:"ru",players:[],ph:[0,1,2].map(()=>({a:{},n:{},r:[]}))});
+let S=blank(), hist=[], tmr;
+const mob=()=>matchMedia("(max-width:820px),(max-height:500px)").matches;
+const U={lang:"ru",tab:"map",z:0,cx:W/2,cy:H/2,home:true,ph:0,sel:null,role:"rl",view:"map",arrow:false,vb:[0,0,W,H]};
+const uid=()=>"p"+Math.random().toString(36).slice(2,9);
+const str=(v,n)=>typeof v==="string"?v.slice(0,n):"";
+function clean(o){ // приводит загруженный файл к корректному виду
+  if(!o||typeof o!=="object"||!Array.isArray(o.players)||!Array.isArray(o.ph))throw 0;
+  const s=blank();s.name=str(o.name,60);s.when=str(o.when,20);s.side=o.side==="yaen"?"yaen":"lucia";s.lang=o.lang==="en"?"en":"ru";s.rv=o.rv>0?1:0;
+  const ids=new Map();
+  o.players.slice(0,300).forEach(p=>{if(!p||!str(p.name,40).trim()||ids.has(p.id))return;const id=uid();ids.set(p.id,id);
+    s.players.push({id,name:str(p.name,40).trim(),power:Number.isFinite(p.power)&&p.power>0?p.power:null,tr:TN[p.tr]?p.tr:TN[p.type]?p.type:"",tg:TN[p.tg]?p.tg:TN[p.type]?p.type:"",st:p.st===0||p.st===1||p.st===2?p.st:p.bench?1:0})});
+  s.ph.forEach((d,i)=>{const q=o.ph[i]||{};B.forEach(b=>{
+    const l=q.a&&Array.isArray(q.a[b.id])?q.a[b.id].filter(e=>Array.isArray(e)&&ids.has(e[0])&&RS(b).includes(e[1])).map(e=>[ids.get(e[0]),e[1],TN[e[2]]?e[2]:""]):[];
+    if(l.length)d.a[b.id]=l;const n=q.n?str(q.n[b.id],500):"";if(n)d.n[b.id]=n});
+    if(Array.isArray(q.r))d.r=q.r.filter(a=>Array.isArray(a)&&a.length===4&&a.every(Number.isFinite)).slice(0,200)});
+  return s}
+/* альянс CRA: ник и сила в миллионах */
+const RV=1,CRA=[
+["ᶜʳᵃMaximus",21.1], ["ᶜʳᵃKokon",14.5], ["ᶜʳᵃ Alnitak",10.6], ["ᶜʳᵃ TIGER ᵒˡᵉᵍ ツ",22.1],
+["ᶜʳᵃфцв",16.2], ["ᶜʳᵃFinniwinni",13.2], ["ᶜʳᵃsks bear",13.1], ["ᶜʳᵃIsabel",12.6],
+["ᶜʳᵃRAZDETTA",12.4], ["ᶜʳᵃK a z e J i n",11.7], ["ᶜʳᵃEV",11.7], ["Winged Bean",19.2],
+["ツSHARKツ",18.0], ["ᶜʳᵃ Kissshotaohub",17.6], ["МоХНаТЫй",15.2], ["ᶜʳᵃLEMONᵖᵒʷᵉʳ",14.6],
+["ᶜʳᵃ Fiachre",13.8], ["ᶜʳᵃAbraxis",11.6], ["Force of nature",10.5], ["ᶜʳᵃHazTam",10.4],
+["Da1magik",9.9], ["ᶜʳᵃOwix",9.9], ["ᶜʳᵃchickenjoe0610",9.4], ["ᶜʳᵃInkvizitor",9.2],
+["the Count",6.2], ["ᶜʳᵃ piT",5.4], ["Fанатик",5.1], ["hugO",63.9],
+["ᶜʳᵃGrim",25.6], ["Tøast",20.7], ["ᶜʳᵃМалаЯ",19.6], ["ᶜʳᵃBell",19.1],
+["ᶜʳᵃ Грибочек",18.1], ["Lycantias",16.2], ["ᶜʳᵃБумер",15.8], ["ᶜʳᵃ Sad Panda",14.9],
+["Nicole",14.6], ["ᶜʳᵃ necoed",14.1], ["Bärenkiller12",13.5], ["Anthem2026",13.4],
+["自由的风之国",13.3], ["ᶜʳᵃrimonka",13.2], ["ᶜʳᵃMuichiro",12.8], ["Rachelxoxoxo",12.8],
+["ᶜʳᵃMelonWin",12.5], ["ᶜʳᵃTihiY",12.5], ["ᶜʳᵃHartwell",12.4], ["ᶜʳᵃNami",12.4],
+["ᶜʳᵃTheo",12.2], ["Noctalith",12.2], ["ᶜʳᵃAndrea",12.2], ["blood knight",12.0],
+["ᶜʳᵃКритиК",11.8], ["абдувахоб",11.5], ["MrMacky",11.4], ["ᶜʳᵃkira",11.1],
+["ᶜʳᵃSAVAGE771",10.7], ["ᶜʳᵃ CaHuTap",10.6], ["Troll Killer Lady",10.5], ["ᶜʳᵃ Monkeygirl",10.3],
+["Odinsrage",10.1], ["ᶜʳᵃODISSEY",10.1], ["ᶜʳᵃ ThyTree",10.0], ["IMPERIUS333",10.0],
+["乂DRAGONN乂",9.8], ["ᶜʳᵃLeGenDa",9.7], ["kapiran",9.7], ["SigmaMauler",9.6],
+["XviRus",9.5], ["HaykFTW1",9.5], ["ᶜʳᵃXtc7",9.4], ["ДиКаЯ оХоТа",9.3],
+["ᶜʳᵃValorane",9.2], ["ᶜʳᵃJonWeak",9.1], ["ᶜʳᵃSlayeR乂",9.0], ["ᶜʳᵃLittleman ツ",9.0],
+["ᶠᶻᵛ AMORAL",9.0], ["Лукошко",9.0], ["huynguyen1677",8.9], ["Hashishi",8.9],
+["Fiiguel",8.6], ["ᶜʳᵃ Troublehealer",8.5], ["momo2026",8.5], ["winterends",8.4],
+["ᶜʳᵃ DOORDIE",8.4], ["TmTm",8.2], ["DRAKo",8.2], ["sascha 123",8.1],
+["ᶜʳᵃ Rhisk",8.0], ["BeHeM1R0N",7.9], ["ᶜʳᵃМСТИТЕЛЬ",7.9], ["ᶜʳᵃTHECALN",7.6],
+["frozenbytea",7.5], ["Kattuvasi",7.4], ["ᶜʳᵃHYSTRIX",7.3], ["ᶜʳᵃKyokuMonkey",11.6],
+["ᶜʳᵃ R E X X",11.1], ["Dea",8.8], ["ᶜʳᵃ Twezy",19.3], ["ᶜʳᵃ Dîrę",12.0],
+["ˢˢʳЛейф",11.3], ["Sh0dan",10.4], ["ᶜʳᵃGökBörü",9.9], ["ZORO roronoa",8.6],
+["ᶜʳᵃNamestrea",8.6], ["Kraty",8.5], ["ᶜʳᵃSwitch Blade",7.5]];
+const LK={"а":"a","в":"b","е":"e","к":"k","м":"m","н":"h","о":"o","р":"p","с":"c","т":"t","у":"y","х":"x","и":"u"};
+/* для поиска: степени, пробелы и похожие русские и латинские буквы считаются одинаковыми */
+const norm=s=>s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f\s]/g,"").toLowerCase().replace(/[а-я]/g,c=>LK[c]||c);
+const bare=s=>norm(s).replace(/^(cra|isa)/,"");
+const cnt=(s,k)=>s.players.filter(p=>p.st===k).length;
+function addAlliance(s){const m=new Map(s.players.map(p=>[bare(p.name),p]));
+  CRA.forEach(([n,w])=>{const p=m.get(bare(n));if(p){p.name=n;p.power=w}else s.players.push({id:uid(),name:n,power:w,tr:"",tg:"",st:2})});s.rv=RV;return s}
+function starter(){ // первый запуск: расстановка с исходной карты
+  const s=blank(),add=(name,t)=>{const id=uid();s.players.push({id,name,power:null,tr:t,tg:t,st:0});return id};
+  const put=(i,b,id,r,t)=>(s.ph[i].a[b]=s.ph[i].a[b]||[]).push([id,r,t]);
+  let fcv;for(const [b,n,t] of [["t1","ᶜʳᵃGrim","mag"],["t2","МоХНаТЫй","mag"],["t3","ᶜʳᵃ TIGER ᵒˡᵉᵍ ツ","mag"],["t4","МалаЯ","arc"],["h1","Maximus","mag"],["h2","ᶜʳᵃфцв","mag"],["h3","ⁱˢᵃBell","inf"],["h4","hugO","arc"]]){const id=add(n,t);if(b==="h2")fcv=id;put(0,b,id,"rl",t)}
+  const k=add("Kokon",""),a=add("Alnitak","arc");for(let i=0;i<3;i++){put(i,"s1",fcv,"co","");put(i,"mid",k,"co","");put(i,"s2",a,"co","")}return s}
+let had=false;try{const t=localStorage.getItem(LS);if(t){S=clean(JSON.parse(t));had=true}}catch(e){}
+if(!had)S=starter();if(S.rv<RV){addAlliance(S);if(had)store()}
+try{const l=localStorage.getItem(LS+"-lang")||(navigator.language||"en").slice(0,2);U.lang=LG.includes(l)?l:/^(uk|be|kk)$/.test(l)?"ru":"en"}catch(e){}
+/* перевод постоянных надписей */
+const STAT=[];document.querySelectorAll("header *,main *,nav *").forEach(e=>{if(e.closest("#lang"))return;for(const a of ["placeholder","aria-label"])if(DICT[e.getAttribute(a)])STAT.push([e,a,e.getAttribute(a)]);if(!e.children.length&&DICT[e.textContent.trim()])STAT.push([e,"",e.textContent.trim()])});
+STAT.push([document.querySelector("#map"),"aria-label","Карта Roots of War"]);
+function tstat(){document.documentElement.lang=U.lang;$("#lang").value=U.lang;STAT.forEach(([e,a,k])=>a?e.setAttribute(a,tr(k)):e.textContent=tr(k))}
+function store(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function change(f){const before=JSON.stringify(S);f();if(JSON.stringify(S)===before)return;hist.push(before);if(hist.length>80)hist.shift();store();render()}
+function undo(){if(!hist.length)return;S=JSON.parse(hist.pop());store();render()}
+function toast(t){const e=$("#toast");(dlg.open?dlg:document.body).append(e);e.textContent=t;e.classList.add("show");clearTimeout(tmr);tmr=setTimeout(()=>e.classList.remove("show"),2400)}
+const P=id=>S.players.find(p=>p.id===id), cur=()=>S.ph[U.ph], bn=(b,l=U.lang)=>b[l];
+const list=(bid,ph=U.ph)=>S.ph[ph].a[bid]||[];
+const tasks=(pid,ph=U.ph)=>B.flatMap(b=>list(b.id,ph).filter(e=>e[0]===pid).map(e=>({b,r:e[1],t:e[2]||""})));
+/* k: r ралли, g гарнизон, f поле. В одном здании у игрока может быть по одной роли каждого вида */
+function drop(d,bid,pid,k){const l=(d.a[bid]||[]).filter(e=>e[0]!==pid||(k&&e[1][0]!==k));if(l.length)d.a[bid]=l;else delete d.a[bid]}
+function assign(pid,bid,role,toggle){change(()=>{const d=cur(),k=role[0],old=list(bid).find(e=>e[0]===pid&&e[1][0]===k);
+  if(old&&old[1]===role){if(toggle)drop(d,bid,pid,k);return}
+  drop(d,bid,pid,k);const pl=P(pid);if(pl.st===2)pl.st=cnt(S,0)<30?0:cnt(S,1)<10?1:2;(d.a[bid]=d.a[bid]||[]).push([pid,role,MARCH(role)&&P(pid)["t"+kd(role)]||""])})}
+const nt=e=>P(e[0]).name+(e[2]?` (${tr(TN[e[2]]).toLocaleLowerCase(U.lang)})`:"");
+const sorted=l=>l.slice().sort((a,b)=>RK.indexOf(a[1])-RK.indexOf(b[1]));
+
+/* ---------- карта ---------- */
+const mc=document.createElement("canvas").getContext("2d");
+function tw(t,s,b){mc.font=(b?"600 ":"")+s+"px "+FONT;return mc.measureText(t).width}
+function cut(t,w,s,b){if(tw(t,s,b)<=w)return t;const a=[...t];while(a.length&&tw(a.join("")+"…",s,b)>w)a.pop();return a.join("")+"…"}
+const T=(x,y,s,fill,t,o="")=>`<text x="${x}" y="${y}" font-size="${s}" fill="${fill}" font-family="${FONT}" ${o}>${esc(t)}</text>`;
+/* объёмные здания: усечённая пирамида с освещением слева */
+const SAND=["#f6e6c3","#b88d58","#fff6df"],GOLD=["#ffd86b","#b97a16","#fff0b0"];
+function fr(y,a,b,h,c=SAND,x=0){const Y=y-a/2,t=Y-h,p=(...q)=>q.map(v=>v.map(n=>+n.toFixed(1)).join(" ")).join("L"),k='stroke="#5d3f1d" stroke-width="1" stroke-linejoin="round"';
+  return `<path d="M${p([x-a,Y],[x,Y+a/2],[x,t+b/2],[x-b,t])}Z" fill="${c[0]}" ${k}/><path d="M${p([x+a,Y],[x,Y+a/2],[x,t+b/2],[x+b,t])}Z" fill="${c[1]}" ${k}/>`+(b?`<path d="M${p([x-b,t],[x,t+b/2],[x+b,t],[x,t-b/2])}Z" fill="${c[2]}" ${k}/>`:"")}
+const shade=w=>`<ellipse cx="${w*.45}" cy="16" rx="${w*1.25}" ry="${w*.5}" fill="#3b210a" fill-opacity=".34"/>`;
+const flame=y=>`<circle cy="${y}" r="19" fill="#ffb13b" fill-opacity=".35"/><path d="M0 ${y-19}C12 ${y-5} 11 ${y+9} 0 ${y+11}C-11 ${y+9} -12 ${y-5} 0 ${y-19}Z" fill="#f0641e"/><path d="M0 ${y-8}C6 ${y} 6 ${y+8} 0 ${y+9}C-6 ${y+8} -6 ${y} 0 ${y-8}Z" fill="#ffe27a"/>`;
+const ST=["#f2f4ea","#8f9c94","#ffffff"],TE=["#8ff0e0","#2a8f8c","#d8fff6"];
+const blob=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`,DK='stroke="#173a24" stroke-width="2" stroke-linejoin="round"';
+const ICON={
+tower:shade(24)+fr(28,24,24,6,ST)+fr(20,16,11,42,ST)+fr(-26,17,17,6,ST)+'<path d="M-4 14v-11q4 -6 8 -2v14Z" fill="#33443d"/><path d="M0 -66 9 -52 0 -36 -9 -52Z" fill="#57d6ff" stroke="#0f4c63" stroke-width="2"/><path d="M0 -66 -9 -52 0 -36Z" fill="#c9f4ff"/>',
+tree:shade(34)+`<path d="M-15 24C-6 16 -8 4 -9 -8H9C8 4 6 16 15 24L5 21 0 27 -6 21Z" fill="#9a6a3c" ${DK}/><path d="M9 -8C8 4 6 16 15 24L5 21 2 6Z" fill="#6b4422"/><g ${DK} fill="#2f8f4a"><circle cx="-23" cy="-22" r="16"/><circle cx="23" cy="-22" r="16"/><circle cx="0" cy="-37" r="22"/><circle cx="0" cy="-17" r="16"/></g>`+blob(-23,-22,14.8,"#3fae56")+blob(23,-22,14.8,"#2c8a48")+blob(0,-17,15,"#37a050")+blob(0,-37,20.8,"#4fc263")+blob(-7,-43,10,"#8be07a")+blob(-27,-27,6,"#7bd672")+[[-14,-25],[12,-33],[24,-18],[-2,-15],[4,-50]].map(p=>blob(p[0],p[1],3,"#fff2a0")).join(""),
+hall:shade(38)+fr(32,38,38,7,ST)+fr(22,29,27,24,ST)+[[-20,1],[20,1]].map(p=>`<g transform="translate(${p[0]} ${p[1]-13})">${fr(6,7,6,16,ST)}<path d="M-8 -12 0 -30 8 -12Q0 -7 -8 -12Z" fill="#e2783a" stroke="#5a2a10" stroke-width="1.200"/></g>`).join("")+'<path d="M-22 -12C-22 -34 -8 -40 0 -54C8 -40 22 -34 22 -12Q0 0 -22 -12Z" fill="#f08a3c" stroke="#5a2a10" stroke-width="1.500"/><path d="M0 -54C8 -40 22 -34 22 -12Q12 -7 4 -6.500C10 -24 6 -40 0 -54Z" fill="#b9531c"/><path d="M0 -70V-52" stroke="#ffe07a" stroke-width="3" stroke-linecap="round"/><circle cy="-70" r="4" fill="#fff0ae"/><path d="M-6 26v-15q6 -8 12 0v15Z" fill="#3a2a1c"/>',
+stone:'<ellipse rx="62" ry="36" cy="8" fill="#7dffb8" fill-opacity=".28"/>'+shade(34)+fr(34,38,36,7,ST)+fr(23,27,24,8,ST)+'<path d="M0 -58 21 -36 15 -6 0 4 -15 -6 -21 -36Z" fill="#46d98a" stroke="#0c5a38" stroke-width="2" stroke-linejoin="round"/><path d="M0 -58 -21 -36 -15 -6 0 4Z" fill="#a6ffcf"/><path d="M0 -58 -7 -34 0 4 9 -34Z" fill="#e4fff1" fill-opacity=".75"/>',
+lane:shade(18)+'<path d="M-14 26V-56" stroke="#3b2a18" stroke-width="7" stroke-linecap="round"/><path d="M-14 26V-56" stroke="#d9b178" stroke-width="4" stroke-linecap="round"/><path d="M-12 -54H32L22 -36 32 -18H-12Z" fill="#ffd257" stroke="#5e4300" stroke-width="2" stroke-linejoin="round"/><path d="M-4 -26V-42L2 -35 7 -46 12 -35 18 -42V-26Z" fill="#6d4d00"/>'};
+/* остров рисуется один раз; точки взяты с карты 1155x668 */
+const mp=l=>l.map(p=>[p[0]*K,p[1]*K+OY]);
+const COAST=mp([[205,82],[240,72],[290,68],[345,58],[398,44],[425,62],[500,56],[560,62],[625,50],[690,58],[760,62],[815,42],[862,50],[880,88],[905,125],[945,170],[958,240],[955,300],[985,355],[1002,415],[1062,440],[1050,480],[1015,500],[1018,560],[955,562],[880,580],[800,582],[735,570],[660,556],[590,560],[520,566],[430,552],[340,548],[250,540],[178,512],[140,462],[178,425],[190,350],[212,300],[196,245],[214,185],[200,130]]);
+const RIDGES=[[345,190,342,262,17],[342,262,366,335,20],[350,165,408,128,15],[404,262,432,325,14],[520,222,560,196,14],[575,178,612,196,16],[470,262,500,262,12],[665,262,715,232,15],[548,298,610,292,15],[500,385,560,430,15],[620,455,712,488,17],[712,488,752,428,17],[770,392,812,352,16],[768,185,782,255,18],[790,285,812,338,16],[850,345,915,338,12],[225,205,240,240,9]].map(a=>[a[0]*K,a[1]*K+OY,a[2]*K,a[3]*K+OY,a[4]*K]),CAMPS=[[648,288,112,66],[956,556,118,70]];
+const ROADS=[[[452,345],[500,315],[565,250],[625,215],[690,190]],[[318,192],[300,165],[345,118],[389,112]],[[442,238],[418,275],[390,340]],[[610,425],[575,462],[520,480]],[[820,512],[846,470],[870,430],[929,415]],[[870,430],[900,380],[893,300]],[[283,285],[262,350],[248,420]],[[250,440],[350,490],[470,490]],[[640,92],[720,105],[815,100]],[[815,100],[865,170],[890,250]]].map(mp);
+function terrain(){
+  const w=1000,h=650,q=W/w,N=256,pm=new Float32Array(N*N);let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<N*N;i++)pm[i]=rnd();
+  const vn=(x,y)=>{const a=Math.floor(x),b=Math.floor(y);let u=x-a,v=y-b;u=u*u*(3-2*u);v=v*v*(3-2*v);const g=(i,k)=>pm[((k&255)<<8)|(i&255)];return (g(a,b)*(1-u)+g(a+1,b)*u)*(1-v)+(g(a,b+1)*(1-u)+g(a+1,b+1)*u)*v};
+  const fb=(x,y,o)=>{let s=0,a=.5;while(o--){s+=a*vn(x,y);x=x*2.03+17;y=y*2.03+31;a*=.5}return s};
+  const sg=(x,y,a,b,c,d)=>{const t=Math.max(0,Math.min(1,((x-a)*(c-a)+(y-b)*(d-b))/((c-a)**2+(d-b)**2)));return Math.hypot(x-a-t*(c-a),y-b-t*(d-b))};
+  const land=(x,y)=>{let D=1e9,s=-1;for(let i=0,j=COAST.length-1;i<COAST.length;j=i++){const [a,b]=COAST[i],[c,d]=COAST[j];D=Math.min(D,sg(x,y,a,b,c,d));if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)s=-s}return D*s};
+  const ht=new Float32Array(w*h),rk=new Float32Array(w*h),ld=new Float32Array(w*h),rd=new Float32Array(w*h);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=i*q,y=j*q,p=j*w+i,n=fb(x/60+200,y/60+90,4),L=land(x,y)+(n-.47)*52;ld[p]=L;if(L<-6)continue;
+    let z=fb(x/240+40,y/240,3)*40+n*9+Math.min(1,L/22)*16,k=0,r=0;
+    for(const [a,b,c,d,s] of RIDGES)k=Math.max(k,1-sg(x,y,a,b,c,d)/(s*Math.max(.35,(fb(x/60+9,y/60,3)-.12)*2.7)));
+    for(const l of ROADS)for(let t=1;t<l.length;t++)r=Math.max(r,1-sg(x,y,...l[t-1],...l[t])/(19+26*(n-.45)));
+    k=Math.max(0,k);rk[p]=k;rd[p]=Math.max(0,Math.min(1,r*2.4))*(k>.05?0:1);if(k>0)z+=Math.pow(k,.7)*(26+80*Math.abs(fb(x/30,y/30,4)-.47)*2+26*fb(x/14,y/14,2));ht[p]=z}
+  const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),im=x.createImageData(w,h),o=im.data,mx=(a,b,t)=>[0,1,2].map(i=>a[i]+(b[i]-a[i])*t);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const p=j*w+i,L=ld[p],X=i*q,Y=j*q,g=(pm[(i*7+j*131)&65535]-.5);let s;
+    if(L<0){const t=Math.min(1,-L/190);s=mx([46,176,168],[8,48,58],Math.pow(t,.55));const wv=Math.sin(-L/9+fb(X/70,Y/70,2)*7);if(L>-46&&wv>.86)s=mx(s,[196,244,232],.42*(1+L/46));if(L>-7)s=mx([232,214,150],s,-L/7);s=s.map(v=>v+g*4)}
+    else{const l=ht[p-(i?1:0)],r=ht[p+(i<w-1?1:0)],u=ht[p-(j?w:0)],d=ht[p+(j<h-1?w:0)],lt=Math.max(.42,Math.min(1.35,1+((r-l)*.75+(d-u)*.75)*.05)),v=fb(X/130+5,Y/130+70,3);
+      s=mx([104,164,58],[166,202,74],Math.max(0,Math.min(1,(v-.25)*2.2)));s=mx(s,[214,170,104],rd[p]*.8);
+      const k=Math.min(1,rk[p]*3.2);s=mx(s,mx([62,104,60],[118,126,92],Math.min(1,rk[p]*1.3)),k);
+      for(const [e,m,cc] of [[...CAMPS[0],0],[...CAMPS[1],1]].map((C,n)=>[C[0],C[1],C]))
+        {const D=Math.hypot((X-cc[0])/cc[2],(Y-cc[1])/cc[3]);if(D<2)s=mx(s,cc[4]?[240,200,60]:[70,214,200],.42*(1-D/2)*(1-k*.7))}
+      if(L<16)s=mx([228,208,142],s,L/16);s=s.map(e=>(e+g*9)*lt)}
+    for(let t=0;t<3;t++)o[p*4+t]=s[t];o[p*4+3]=255}
+  x.putImageData(im,0,0);
+  const C=document.createElement("canvas");C.width=2000;C.height=Math.round(H*1.25);const v=C.getContext("2d");v.imageSmoothingQuality="high";v.drawImage(c,0,0,C.width,C.height);v.scale(1.25,1.25);
+  const at=(a,X,Y)=>a[Math.max(0,Math.min(h-1,Y/q|0))*w+Math.max(0,Math.min(w-1,X/q|0))];
+  const ov=(f,X,Y,a,b,r=0)=>{v.fillStyle=f;v.beginPath();v.ellipse(X,Y,a,b,r,0,7);v.fill()};
+  const pil=(X,Y,a,hh)=>{ov("rgba(12,40,20,.35)",X+a*.9,Y-a*.1,a*1.6,a*.6);const P=(f,...l)=>{v.beginPath();l.forEach((e,i)=>i?v.lineTo(...e):v.moveTo(...e));v.closePath();v.fillStyle=f;v.fill()};P("#eef2e4",[X-a,Y-a/2],[X,Y],[X,Y-hh],[X-a,Y-a/2-hh]);P("#8b9a8e",[X+a,Y-a/2],[X,Y],[X,Y-hh],[X+a,Y-a/2-hh]);P("#fff",[X-a,Y-a/2-hh],[X,Y-hh],[X+a,Y-a/2-hh],[X,Y-a-hh])};
+  for(const [a,b,rx,ry] of CAMPS){const l=[];for(let i=0;i<10;i++){const t=i/10*6.283+.3;l.push([a+rx*Math.cos(t),b+ry*Math.sin(t)])}l.sort((m,n)=>m[1]-n[1]).forEach((e,i)=>pil(e[0],e[1]+6,7,i%2?12:22))}
+  const bush=(X,Y,k,f)=>{ov("rgba(12,40,20,.34)",X+7*k,Y+2,17*k,6*k);for(const [a,b,r,n] of [[-8,-6,8,"#2e7d3c"],[8,-6,8,"#256b34"],[0,-12,10,"#3f9a48"],[-3,-15,5,"#74c25c"]])ov(n,X+a*k,Y+b*k,r*k,r*k*.92);if(f)for(let i=0;i<5;i++)ov(f,X+(rnd()-.5)*20*k,Y-4-rnd()*14*k,2,2)};
+  const fir=(X,Y,k)=>{ov("rgba(12,40,20,.34)",X+8*k,Y,15*k,5*k);v.fillStyle="#6b4a28";v.fillRect(X-2*k,Y-8*k,4*k,8*k);for(let i=0;i<3;i++){const y=Y-(6+i*10)*k,a=(15-i*3.6)*k;for(const [d,f] of [[-1,"#4aa553"],[1,"#23683a"]]){v.fillStyle=f;v.beginPath();v.moveTo(X,y-17*k);v.lineTo(X+d*a,y);v.quadraticCurveTo(X+d*a*.4,y+4*k,X,y+4*k);v.fill()}}};
+  const free=(X,Y)=>at(ld,X,Y)>24&&at(rd,X,Y)<.05&&B.every(b=>Math.abs(b.x-X)>72||Y-b.y>70||b.y-Y>78)&&CAMPS.every(e=>Math.hypot((X-e[0])/(e[2]+26),(Y-e[1])/(e[3]+26))>1);
+  const it=[],put=(n,rock)=>{for(let i=0,m=0;i<9000&&m<n;i++){const X=rnd()*W,Y=rnd()*H,on=at(rk,X,Y)>.12;if(on===rock&&free(X,Y)&&it.every(e=>Math.hypot(e[0]-X,(e[1]-Y)*1.3)>(rock?19:40))){it.push([X,Y,rnd(),rock]);m++}}};put(90,true);put(75,false);
+  it.sort((m,n)=>m[1]-n[1]).forEach(([X,Y,t,r])=>r?(t<.5?fir(X,Y,.7+t*.6):bush(X,Y,.6+t*.35,t>.85?"#ff9d5c":0)):t<.4?bush(X,Y,.6+t,t<.2?"#ffe25e":0):t<.6?fir(X,Y,.6+t*.6):(()=>{for(let i=0;i<7;i++)ov(t<.8?"#ffe25e":"#fff6cf",X+(rnd()-.5)*34,Y+(rnd()-.5)*18,2.3,1.9)})());
+  return C.toDataURL("image/jpeg",.9)}
+let BG="";const bgImg=()=>BG||(BG=terrain());
+function arrowSvg(a,i){const [x,y,u,v]=a,n=Math.atan2(v-y,u-x),L=30,h=(d)=>`${u-L*Math.cos(n+d)} ${v-L*Math.sin(n+d)}`,ex=u-18*Math.cos(n),ey=v-18*Math.sin(n);
+  return `<g data-ar="${i}"><path d="M${x} ${y}L${ex} ${ey}" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity=".8"/><path d="M${x} ${y}L${ex} ${ey}" stroke="#1f55c4" stroke-width="7" stroke-linecap="round"/><path d="M${u} ${v}L${h(.5)}L${h(-.5)}Z" fill="#1f55c4" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></g>`}
+const short=b=>bn(b);
+const MC={rl:"#d23a20",rj:"#7d2114",gl:"#00857b",gj:"#0a4a47",fd:"#59358f",co:"#8a6200",kr:"#12703f",lg:"#1a5c8f",bh:"#91440f"};
+const over=(a,b)=>Math.max(0,Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]));
+/* размещение карточек с никами на свободных местах */
+function layout(ph,fs){
+  const lf=Math.min(22,fs*.86),lab={},obs=[];
+  for(const b of B){const w=tw(short(b),lf,1)+16,h=lf*1.4,big=b.t==="stone";lab[b.id]=[b.x-w/2,b.y+(big?42:35),w,h];
+    obs.push([[b.x-(big?52:36),b.y-(big?66:60),big?104:72,big?104:94],8,b.id],[lab[b.id],5,b.id])}
+  obs.push([[14,H-172,420,160],2,""]);for(const c of CAMPS)obs.push([[c[0]-95,c[1]-40,190,75],2,""]);
+  const cards=[],rh=fs*1.32;
+  for(const b of B){const l=sorted(list(b.id,ph)).filter(e=>P(e[0]));if(!l.length)continue;
+    const grp=[..."crgkflb"].map(k=>l.filter(e=>e[1][0]===k)).filter(x=>x.length);
+    const cells=c=>{const k=c[0][1][0],hd=tr(HN[k])+" "+c.length;return [{hd,k,w:tw(hd,fs*.92,1)+fs*2.1},...c.map(e=>{const lead=LEAD(e[1]),t=cut((lead?"★ ":"")+P(e[0]).name,fs*11,fs,1);return {t,r:e[1],y:e[2],w:tw(t,fs,1)+fs*2.05}})]};
+    const shapes=[];for(const per of [4,6,9,40])for(const st of [0,1]){let cols=[];
+      if(st)cols=[grp.flatMap(cells)];else grp.forEach(x=>{const c=cells(x);for(let i=0;i<c.length;i+=per)cols.push(c.slice(i,i+per))});
+      if(st&&cols[0].length>per)continue;
+      const ws=cols.map(c=>Math.max(...c.map(e=>e.w)));shapes.push({cols,ws,w:ws.reduce((a,c)=>a+c+3,-3)+6,h:Math.max(...cols.map(c=>c.length))*rh+6})}
+    cards.push({b,n:l.length,shapes})}
+  cards.sort((a,c)=>c.n-a.n);let bad=0;
+  for(const c of cards){const L=lab[c.b.id],bx=[L[0],c.b.y-50,L[2],L[1]+L[3]-c.b.y+50];let best=null;
+    for(const s of c.shapes)for(let dy=-14;dy<=14;dy++)for(let dx=-13;dx<=13;dx++){
+      let x=c.b.x-s.w/2+dx*30,y=dy===0?L[1]+L[3]+3:dy>0?L[1]+L[3]+3+dy*26:c.b.y+20-s.h/2+(dy+7)*26;
+      x=Math.max(4,Math.min(W-s.w-4,x));y=Math.max(4,Math.min(H-s.h-4,y));const R0=[x,y,s.w,s.h];let ov=0;
+      if(c.b.t==="lane"&&(x+s.w>c.b.x+150||x<c.b.x-150))ov+=900;for(const o of obs)ov+=over(R0,o[0])*o[1];
+      const gx=Math.max(0,bx[0]-x-s.w,x-bx[0]-bx[2]),gy=Math.max(0,bx[1]-y-s.h,y-bx[1]-bx[3]),cost=ov*4+Math.hypot(gx,gy)*30+Math.abs(x+s.w/2-c.b.x)*3+(y<c.b.y?250:0)+s.w*1.2;
+      if(!best||cost<best.cost)best={cost,ov,R0,s,gap:Math.hypot(gx,gy)}}
+    Object.assign(c,best);bad+=best.ov;obs.push([best.R0,6,c.b.id])}
+  return {cards,lab,lf,rh,fs,bad}}
+function fit(ph,fs){let r=layout(ph,fs);for(let i=0;i<3&&r.bad>500;i++){const n=layout(ph,fs*=.9);if(n.bad<r.bad)r=n}return r}
+function mapSvg(ph,exp){
+  const i=S.side==="lucia",sc=exp?.7:U.z||.6,Y=fit(ph,Math.max(9,Math.min(sc<.4?34:27,13.5/sc)));
+  const halo='text-anchor="middle" font-weight="700" stroke="#06201c" stroke-opacity=".75" stroke-width="6" paint-order="stroke" stroke-linejoin="round"';
+  const camp=(c,mine,n,f)=>`<ellipse cx="${c[0]}" cy="${c[1]}" rx="${c[2]-16}" ry="${c[3]-12}" fill="${f}" fill-opacity=".5" stroke="${f}" stroke-width="4"/>`+T(c[0],c[1]-1,28,"#fff",n,halo)+T(c[0],c[1]+23,19,mine?"#a9fff3":"#ffd0c4",tr(mine?"наш лагерь":"противник"),halo);
+  let o=camp(CAMPS[0],i,tr("Синие")+" · Lucia","#12c9c4")+camp(CAMPS[1],!i,tr("Золотые")+" · Yaen","#f2a81d")+S.ph[ph].r.map(arrowSvg).join("");
+  for(const c of Y.cards)if(c.gap>10||c.b.x<c.R0[0]||c.b.x>c.R0[0]+c.R0[2]){const [x,y,w,h]=c.R0,u=Math.max(x,Math.min(x+w,c.b.x)),v=Math.max(y,Math.min(y+h,c.b.y+10)),d=`M${c.b.x} ${c.b.y+10}L${u} ${v}`;o+=`<path d="${d}" stroke="#06201c" stroke-width="7" stroke-opacity=".55"/><path d="${d}" stroke="#fff" stroke-width="3"/>`}
+  for(const b of B){const l=list(b.id,ph),lock=OPEN[b.t]>ph,sel=!exp&&U.sel===b.id,L=Y.lab[b.id],big=b.t==="stone";
+    let g=`<rect x="-44" y="-62" width="88" height="100" fill="#000" fill-opacity="0"/>`;
+    const ral=l.some(e=>e[1][0]==="r"),gar=l.some(e=>e[1][0]==="g");
+    if(ral||gar||sel)g+=`<ellipse cy="12" rx="${big?78:52}" ry="${big?44:29}" fill="${sel?"#f0bf52":ral?"#d23a20":"#00a497"}" fill-opacity=".45" stroke="${sel?"#fff":ral?"#d23a20":"#00a497"}" stroke-width="4"/>`;
+    g+=`<g ${lock?'opacity=".62"':""}>${ICON[b.t]}</g>`;
+    if(S.ph[ph].n[b.id])g+=`<circle cx="36" cy="-36" r="13" fill="#1f55c4" stroke="#fff" stroke-width="2.5"/>`+T(36,-29,19,"#fff","i",'text-anchor="middle" font-weight="700"');
+    o+=`<g class="bld" data-b="${b.id}" ${exp?"":`tabindex="0" role="button" aria-label="${esc(bn(b))}"`}><g transform="translate(${b.x} ${b.y})">${g}</g><rect x="${L[0]}" y="${L[1]}" width="${L[2]}" height="${L[3]}" rx="5" fill="${sel?"#f0bf52":"#07191a"}" fill-opacity=".9"/>${T(b.x,L[1]+L[3]*.74,Y.lf,sel?"#2b1c00":"#e9fff4",short(b),'text-anchor="middle" font-weight="600"')}</g>`}
+  for(const c of Y.cards){const [x,y,w,h]=c.R0;let X=x+3,g=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="#07191a" stroke="#cfeee2" stroke-width="1.5"/>`;
+    c.s.cols.forEach((col,ci)=>{col.forEach((e,k)=>{const yy=y+3+k*Y.rh;const m=yy+Y.rh/2-1;if(e.hd)g+=gi(e.k,X+Y.fs*.8,m,Y.fs*1.05)+T(X+Y.fs*1.65,yy+Y.rh*.7,Y.fs*.92,HC[e.k],e.hd,'font-weight="700"');
+      else g+=`<rect x="${X}" y="${yy}" width="${c.s.ws[ci]}" height="${Y.rh-2}" rx="4" fill="${MC[e.r]}"/>`+gi(e.y||(MARCH(e.r)?"none":e.r[0]),X+Y.fs*.8,m,Y.fs*(e.y?1.2:.95))+T(X+Y.fs*1.65,yy+Y.rh*.72,Y.fs,"#fff",e.t,'font-weight="600"')});X+=c.s.ws[ci]+3});
+    o+=`<g data-b="${c.b.id}">${g}</g>`}
+  o+=`<rect x="14" y="${H-172}" width="418" height="160" rx="9" fill="#07191a" fill-opacity=".88"/>`+TP.slice(0,5).map((t,k)=>gi(t,306,H-150+k*29,24)+T(326,H-144+k*29,17,"#fff",tr(TN[t]))).join("")+["co","rl","rj","gl","gj","fd"].map((r,k)=>`<rect x="26" y="${H-164+k*24.5}" width="22" height="18" rx="4" fill="${MC[r]}"/>`+(LEAD(r)?T(37,H-150+k*24.5,14,"#fff","★",'text-anchor="middle"'):"")+T(58,H-149+k*24.5,17,"#fff",R[r][U.lang])).join("");
+  return o}
+
+/* ---------- отрисовка ---------- */
+/* пока кнопка мыши нажата, список не перестраиваем: иначе клик сразу после ввода текста потеряется */
+let down=false,late=false;
+document.addEventListener("pointerdown",()=>{down=true},true);
+["pointerup","pointercancel","dragend"].forEach(t=>document.addEventListener(t,()=>{down=false;if(late)setTimeout(()=>{if(late)render()},0)},true));
+function render(){
+  if(down){late=true;return}late=false;fixRole();
+  for(const [id,k] of [["#pname","name"],["#pwhen","when"],["#side","side"]])if($(id).value!==S[k])$(id).value=S[k];
+  $("#undo").disabled=!hist.length;
+  document.body.dataset.tab=U.tab;document.body.classList.toggle("sel",!!U.sel);
+  document.querySelectorAll("[data-tab]:not(body)").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tab===U.tab));
+  $("#phases").innerHTML=PH[U.lang].map((p,i)=>`<button data-ph="${i}" aria-pressed="${U.ph===i}" aria-label="${i+1}. ${p}">${i+1}<span class="pn">. ${p}</span></button>`).join("");
+  document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===U.view));
+  const m=U.view==="map";$("#map").toggleAttribute("hidden",!m);$("#table").hidden=m;
+  ["#bArrow","#zi","#zo","#zr"].forEach(s=>$(s).hidden=!m);
+  $("#bArrow").setAttribute("aria-pressed",U.arrow);$("#fArrow").setAttribute("aria-pressed",U.arrow);$("#map").classList.toggle("arrow",U.arrow);
+  $("#bCopy").disabled=U.ph===0;
+  if(m){if(!$("#lay"))$("#map").innerHTML=`<image width="${W}" height="${H}" preserveAspectRatio="none" href="${bgImg()}"/><g id="lay"></g>`;view();drawMap()}else renderTable();
+  renderRoster();renderRight()}
+function drawMap(){if(U.view==="map"&&$("#lay"))$("#lay").innerHTML=mapSvg(U.ph)}
+const STN=["Основа","Замена","Альянс"];
+function renderRoster(){
+  const main=cnt(S,0),q=norm($("#q").value),f=$("#flt").value,s=$("#srt").value;
+  $("#cnt").textContent=tr("основа {0}/30, замена {1}/10",main,cnt(S,1));$("#cnt").style.color=main>30||cnt(S,1)>10?"var(--carn)":"";
+  let l=S.players.filter(p=>norm(p.name).includes(q)).filter(p=>f==="all"||(f==="ally"?p.st===2:f==="team"?p.st<2:f==="free"?!p.st&&!tasks(p.id).length:tasks(p.id).length));
+  if(s==="power")l.sort((a,b)=>(b.power||0)-(a.power||0));if(s==="name")l.sort((a,b)=>a.name.localeCompare(b.name));
+  l.sort((a,b)=>a.st-b.st);
+  const box=$("#roster"),st=box.scrollTop;
+  box.innerHTML=l.map(p=>{const t=tasks(p.id),on=U.sel&&t.some(x=>x.b.id===U.sel&&x.r[0]===U.role[0]);
+    return `<div class="pl ${on?"on":""} ${p.st===2?"ally":""}"><button class="hit" draggable="true" data-p="${p.id}" title="${esc(t.map(x=>bn(x.b)+": "+R[x.r][U.lang]).join("\n")||tr("Без задачи на этом этапе"))}"><span class="nm">${esc(p.name)}</span><span class="dots">${t.map(x=>`<i class="dot" style="background:${{rl:"#ff6a4a",rj:"#c9604c",gl:"#2fd6c6",gj:"#3a918a",fd:"#a583e6",co:"#ffd76a",kr:"#5ee09a",lg:"#7fd0ff",bh:"#ff9a55"}[x.r]}"></i>`).join("")}</span><span class="tt">${p.tr&&p.tr===p.tg?ic(p.tr,18):(p.tr?ic("r",13)+ic(p.tr,18):"")+(p.tg?ic("g",13)+ic(p.tg,18):"")}</span><span class="pw">${p.power?p.power+"M":""}</span></button><button class="st st${p.st}" data-st="${p.id}" aria-label="${tr("Сменить состав: ")}${esc(p.name)}, ${tr(STN[p.st])}">${tr(STN[p.st])}</button><button class="ed" data-ed="${p.id}" aria-label="${tr("Изменить: ")}${esc(p.name)}">✎</button></div>`}).join("")
+    ||(S.players.length?`<p class="mute" style="padding:8px">${tr("Никого не найдено.")}</p>`:`<div style="padding:8px"><p>${tr("Список пуст. Вставь ники участников, по одному в строке.")}</p></div>`);
+  box.scrollTop=st}
+const chip=(pid,r,y)=>`<div class="chip" style="background:${MC[r]};color:#fff">${MARCH(r)?"":`<span class="tb">${ic(r[0],20)}</span>`}<button class="tb" ${MARCH(r)?"":"hidden"} data-tp="${pid}" data-rk="${r}" aria-label="${tr("Выбрать войска: ")}${esc(P(pid).name)}">${ic(y||"none",22)}</button><span>${esc(P(pid).name)}</span><button data-rm="${pid}" data-rk="${r}" aria-label="${tr("Убрать: ")}${esc(P(pid).name)}">×</button></div>`;
+function fixRole(){if(U.sel&&!RS(BY[U.sel]).includes(U.role))U.role=RS(BY[U.sel])[0]}
+function renderRight(){
+  const e=$("#right"),st=e.scrollTop;
+  if(!U.sel){
+    const w=[];B.forEach(b=>{const l=list(b.id),h=r=>l.some(x=>x[1]===r);
+      if(h("rj")&&!h("rl"))w.push([b.id,tr("в ралли нет лидера")]);if(h("gj")&&!h("gl"))w.push([b.id,tr("не назначен капитан гарнизона")]);
+      if(l.filter(x=>x[1]==="gl").length>1)w.push([b.id,tr("два капитана гарнизона")]);if(b.t==="lane"&&l.length&&!h("co"))w.push([b.id,tr("не назначен координатор")]);if(b.t==="stone"&&U.ph>0&&!h("kr"))w.push([b.id,tr("некому нести камень")]);const nf=l.filter(x=>x[1]==="kr"&&x[2]&&x[2]!=="fly").length;if(nf)w.push([b.id,tr("камень могут нести только летающие: {0}",nf)]);const u=l.filter(x=>!x[2]&&MARCH(x[1])).length;if(u)w.push([b.id,tr("не выбраны войска: {0}",u)])});
+    const free=S.players.filter(p=>!p.st&&!tasks(p.id).length);
+    e.innerHTML=`<h2>${tr("Как расставить")}</h2><p>${tr(mob()?"Нажми на здание, выбери роль, затем нажимай на ники.":"Нажми на здание, выбери роль, затем нажимай на ники. На компьютере ник можно перетащить прямо на здание.")}</p><p class="mute">${tr(mob()?"Масштаб: два пальца. «Вся карта» внизу справа. Один игрок может стоять в нескольких зданиях разными маршами.":"Масштаб: колесо мыши или два пальца. Один игрок может стоять в нескольких зданиях разными маршами.")}</p>
+    <h2 style="margin-top:18px">${tr("Проверка этапа {0}",U.ph+1)}</h2>${S.players.length?`<ul class="chk">${w.map(x=>`<li><button data-go="${x[0]}">${esc(bn(BY[x[0]]))}</button> ${x[1]}</li>`).join("")}${free.length?`<li>${tr("Без задачи ({0}): ",free.length)}${free.map(p=>esc(p.name)).join(", ")}</li>`:""}${!w.length&&!free.length?`<li>${tr("Все игроки основы расставлены, лидеры назначены.")}</li>`:""}</ul>`:`<p class="mute">${tr("Появится, когда добавишь игроков.")}</p>`}`;
+    return}
+  const b=BY[U.sel],l=list(b.id);
+  e.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h2>${esc(bn(b))}</h2><button data-close aria-label="${tr("Закрыть")}">×</button></div>
+  <div class="small mute info">${U.lang==="en"?"":esc(bn(b,"en"))+"<br>"}${PTS[b.t]?tr("Очки: первый захват {0}, удержание {1} в минуту",...PTS[b.t]):tr(b.t==="lane"?"Координатор, отряд поля, сборщики и бегемот этой стороны":"Доставка камня: от 3000 очков, с каждой доставкой больше. Несут только летающие, на доставку 15 минут")}${OPEN[b.t]>U.ph?`<br><span style="color:var(--gold)">${tr("Откроется на этапе {0}",OPEN[b.t]+1)}</span>`:""}</div>
+  ${RS(b).map((r,i)=>`<div class="role ${U.role===r?"act":""}" data-r="${r}"><button class="rh" aria-pressed="${U.role===r}" style="background:none;color:inherit"><i class="dot" style="background:${MC[r]}"></i>${R[r][U.lang]}<span class="mute small" style="margin-left:auto">${i+1}</span></button><div class="chips">${l.filter(x=>x[1]===r).map(x=>chip(x[0],r,x[2])).join("")||(U.role===r?`<span class="mute small hint">${tr("Нажми на ник в списке")}</span>`:"")}</div></div>`).join("")}
+  <label class="f">${tr("Заметка")}<textarea id="note" rows="3" maxlength="500" placeholder="${tr("Например: ралли сразу после старта, потом подкрепить T1")}">${esc(cur().n[b.id]||"")}</textarea></label>`;
+  e.scrollTop=st}
+function renderTable(){const ix=mob()?[U.ph]:[0,1,2];
+  $("#table").innerHTML=S.players.length?`<table><thead><tr><th>${tr("Игрок")}</th>${ix.map(i=>`<th>${i+1}. ${PH[U.lang][i]}</th>`).join("")}</tr></thead><tbody>${S.players.filter(p=>p.st<2||ix.some(i=>tasks(p.id,i).length)).sort((a,b)=>a.st-b.st||a.name.localeCompare(b.name)).map(p=>`<tr><td><b>${esc(p.name)}</b>${p.st===1?`<br><span class="mute small">${tr("замена")}</span>`:""}</td>${ix.map(i=>`<td>${tasks(p.id,i).map(t=>`<div>${esc(bn(t.b))}: <span class="mute">${R[t.r][U.lang].toLocaleLowerCase(U.lang)}</span> ${t.t?ic(t.t,18):""}</div>`).join("")||`<span class="mute">${tr("нет задачи")}</span>`}</td>`).join("")}</tr>`).join("")}</tbody></table>`:`<p class="mute">${tr("Сначала добавь игроков.")}</p>`}
+
+/* ---------- карта: мышь ---------- */
+const map=$("#map");let g=null;
+function pt(e){const m=map.getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return [Math.round(p.x),Math.round(p.y)]}
+function view(){const r=map.getBoundingClientRect();if(!r.width||!r.height)return false;const fitz=Math.min(r.width/W,r.height/H);
+  if(U.home)U.z=mob()?Math.max(r.width/W,r.height/H,.42):fitz;
+  U.z=Math.max(fitz,Math.min(3,U.z));const w=r.width/U.z,h=r.height/U.z,cl=(c,v,m)=>v>=m?m/2:Math.max(v/2,Math.min(m-v/2,c));
+  U.cx=cl(U.cx,w,W);U.cy=cl(U.cy,h,H);U.vb=[U.cx-w/2,U.cy-h/2,w,h];map.setAttribute("viewBox",U.vb.join(" "));return true}
+function zoom(f,c){c=c||[U.cx,U.cy];const o=U.z;U.home=false;U.z*=f;view();const k=o/U.z;U.cx=c[0]-(c[0]-U.cx)*k;U.cy=c[1]-(c[1]-U.cy)*k;view();redraw()}
+let rq=0;function redraw(){if(!rq)rq=setTimeout(()=>{rq=0;if(!down&&view())drawMap()},70)}
+new ResizeObserver(redraw).observe(map);
+function pick(id){U.sel=id;U.tab="map";U.view="map";if(id&&mob()){U.home=false;U.z=Math.max(U.z,.5);U.cx=BY[id].x;U.cy=BY[id].y}render()}
+map.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY>0?.87:1.15,pt(e))},{passive:false});
+const fg=new Map();let pin=null;
+const two=()=>{const [a,b]=[...fg.values()];return {d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1,m:{clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2}}};
+map.addEventListener("pointerdown",e=>{if(e.button)return;fg.set(e.pointerId,e);map.setPointerCapture(e.pointerId);
+  if(fg.size===2){g=null;const t=map.querySelector("#tmpa");if(t)t.remove();const q=two();pin={d:q.d,z:U.z,w:pt(q.m)};U.home=false;return}
+  if(fg.size>2)return;const b=e.target.closest("[data-b]"),a=e.target.closest("[data-ar]");
+  g={x:e.clientX,y:e.clientY,b:b&&b.dataset.b,a:a&&+a.dataset.ar,s:pt(e),cx:U.cx,cy:U.cy,mv:false}});
+map.addEventListener("pointermove",e=>{if(fg.has(e.pointerId))fg.set(e.pointerId,e);
+  if(pin&&fg.size===2){const q=two();U.z=pin.z*q.d/pin.d;view();const n=pt(q.m);U.cx+=pin.w[0]-n[0];U.cy+=pin.w[1]-n[1];view();return}
+  if(!g)return;if(Math.hypot(e.clientX-g.x,e.clientY-g.y)>7)g.mv=true;if(!g.mv)return;
+  if(U.arrow){let t=map.querySelector("#tmpa");if(!t){t=document.createElementNS("http://www.w3.org/2000/svg","g");t.id="tmpa";map.append(t)}t.innerHTML=arrowSvg([...g.s,...pt(e)],-1)}
+  else{U.home=false;U.cx=g.cx-(e.clientX-g.x)/U.z;U.cy=g.cy-(e.clientY-g.y)/U.z;view()}});
+map.addEventListener("pointerup",e=>{fg.delete(e.pointerId);if(pin){if(fg.size<2)pin=null;setTimeout(redraw,0);return}
+  if(!g)return;const d=g;g=null;const t=map.querySelector("#tmpa");if(t)t.remove();
+  if(U.arrow){if(d.mv)change(()=>cur().r.push([...d.s,...pt(e)]));else if(d.a!=null)change(()=>cur().r.splice(d.a,1));return}
+  if(!d.mv)pick(d.b||null)});
+map.addEventListener("pointercancel",e=>{fg.delete(e.pointerId);g=pin=null;const t=map.querySelector("#tmpa");if(t)t.remove();redraw()});
+map.addEventListener("keydown",e=>{const b=e.target.closest("[data-b]");if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(b.dataset.b)}});
+/* перетаскивание ников */
+let drag=null;
+document.addEventListener("dragstart",e=>{const p=e.target.closest&&e.target.closest("[data-p]");if(!p)return;drag=p.dataset.p;e.dataTransfer.setData("text/plain",P(drag).name);e.dataTransfer.effectAllowed="copy"});
+document.addEventListener("dragend",()=>{drag=null;document.querySelectorAll(".over").forEach(x=>x.classList.remove("over"))});
+const tgt=e=>drag&&e.target.closest&&(e.target.closest("#map [data-b]")||e.target.closest("#right .role"));
+document.addEventListener("dragover",e=>{const t=tgt(e);document.querySelectorAll(".over").forEach(x=>x!==t&&x.classList.remove("over"));if(t){e.preventDefault();t.classList.add("over")}});
+document.addEventListener("drop",e=>{const t=tgt(e);if(!t)return;e.preventDefault();const p=drag;drag=null;down=false;
+  if(t.dataset.b){U.sel=t.dataset.b}else U.role=t.dataset.r;const bid=U.sel;render();assign(p,bid,U.role);});
+
+/* ---------- кнопки ---------- */
+$("#left").addEventListener("click",e=>{const t=e.target.closest("[data-st]");if(t){const x=P(t.dataset.st);
+    if(x.st===2&&cnt(S,0)>=30)toast(tr("Основа уже полная, 30 человек"));
+    return change(()=>{const y=P(x.id);y.st=y.st===0?1:y.st===1?2:cnt(S,0)<30?0:1})}
+  const p=e.target.closest("[data-p]"),d=e.target.closest("[data-ed]");
+  if(d)return editDlg(P(d.dataset.ed));
+  if(p){if(!U.sel)return toast(tr("Сначала выбери здание на карте"));assign(p.dataset.p,U.sel,U.role,true)}});
+$("#right").addEventListener("click",e=>{const x=e.target.closest("[data-rm]"),r=e.target.closest("[data-r]"),go=e.target.closest("[data-go]");
+  if(x)return change(()=>drop(cur(),U.sel,x.dataset.rm,x.dataset.rk[0]));const tp=e.target.closest("[data-tp]");if(tp)return troopDlg(tp.dataset.tp,tp.dataset.rk);if(e.target.closest("[data-close]")){U.sel=null;return render()}
+  if(go){return pick(go.dataset.go)}if(r){U.role=r.dataset.r;renderRoster();renderRight()}});
+$("#right").addEventListener("change",e=>{if(e.target.id==="note"){const v=e.target.value.trim(),b=U.sel;change(()=>{if(v)cur().n[b]=v;else delete cur().n[b]})}});
+$("#phases").onclick=e=>{const b=e.target.closest("[data-ph]");if(b){U.ph=+b.dataset.ph;render()}};
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{U.view=b.dataset.view;U.tab=U.view;render()});
+$("#bArrow").onclick=()=>{U.arrow=!U.arrow;render();if(U.arrow)toast(tr("Тяни по карте, чтобы нарисовать. Нажми на стрелку, чтобы удалить"))};
+$("#bCopy").onclick=()=>{change(()=>{S.ph[U.ph]=JSON.parse(JSON.stringify(S.ph[U.ph-1]))});toast(tr("Этап {0} скопирован сюда. Вернуть: «Отменить»",U.ph))};
+$("#bClear").onclick=()=>{change(()=>{S.ph[U.ph]={a:{},n:{},r:[]}});toast(tr("Этап очищен. Вернуть: «Отменить»"))};
+$("#zi").onclick=()=>zoom(1.3);$("#zo").onclick=()=>zoom(.77);$("#zr").onclick=()=>{U.home=false;U.z=0;view();drawMap()};
+$("#bWide").onclick=()=>{U.wide=!U.wide;$("main").classList.toggle("wide",U.wide);$("#bWide").setAttribute("aria-pressed",U.wide)};
+$("#lang").onchange=e=>{U.lang=e.target.value;try{localStorage.setItem(LS+"-lang",U.lang)}catch(_){}tstat();render()};
+$("#menu").onclick=()=>$("#menu").setAttribute("aria-expanded",$("header").classList.toggle("open"));
+document.addEventListener("click",e=>{if(!e.target.closest("#menu")&&!e.target.closest("#acts input,#acts select")&&$("header").classList.contains("open")){$("header").classList.remove("open");$("#menu").setAttribute("aria-expanded",false)}});
+$("#nav").onclick=e=>{const b=e.target.closest("[data-tab]");if(!b)return;U.tab=b.dataset.tab;U.sel=null;U.view=U.tab==="table"?"table":"map";render()};
+$("#undo").onclick=undo;$("#q").oninput=renderRoster;$("#flt").onchange=renderRoster;$("#srt").onchange=renderRoster;
+$("#pname").onchange=e=>change(()=>{S.name=e.target.value.trim()});$("#pwhen").onchange=e=>change(()=>{S.when=e.target.value});$("#side").onchange=e=>change(()=>{S.side=e.target.value});
+$("#bNew").onclick=()=>{change(()=>{const p=S.players,s=S.side,l=S.lang;const rv=S.rv;S=blank();S.rv=rv;S.players=p;S.side=s;S.lang=l});U.sel=null;U.ph=0;render();toast(tr("Новый план, состав сохранён. Вернуть: «Отменить»"))};
+document.addEventListener("keydown",e=>{const inp=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||$("#dlg").open;
+  if((e.ctrlKey||e.metaKey)&&e.code==="KeyZ"&&!inp){e.preventDefault();undo()}
+  if(inp||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(U.sel&&/^[1-5]$/.test(e.key)){const k=RS(BY[U.sel])[e.key-1];if(!k)return;U.role=k;renderRoster();renderRight()}if(e.key==="Escape"){U.sel=null;U.arrow=false;render()}});
+/* окна */
+const dlg=$("#dlg");function openDlg(h){document.body.append($("#toast"));dlg.innerHTML=h;if(!dlg.open)dlg.showModal()}
+dlg.addEventListener("close",()=>document.body.append($("#toast")));dlg.addEventListener("click",e=>{if(e.target===dlg||e.target.closest("[data-x]"))dlg.close()});
+const num=v=>{const n=parseFloat(String(v).replace(",","."));return n>0?n:null};
+const pickRow=(n,t,v,k)=>`<fieldset class="tp"><legend>${k?ic(k,16)+" ":""}${t}</legend>${TP.map(x=>`<label><input type="radio" name="${n}" value="${x}" ${v===x?"checked":""}>${ic(x,30)}<span>${tr(TN[x])}</span></label>`).join("")}<label><input type="radio" name="${n}" value="" ${v?"":"checked"}>${ic("none",30)}<span>${tr("Не выбрано")}</span></label></fieldset>`;
+function troopDlg(pid,role){const bid=U.sel,e0=list(bid).find(e=>e[0]===pid&&e[1]===role);if(!e0)return;const k=kd(e0[1]);
+  openDlg(`<form><h2>${esc(P(pid).name)}</h2>${pickRow("t",tr("Чем идёт: {0}",R[e0[1]][U.lang].toLocaleLowerCase(U.lang)),e0[2],e0[1][0])}<p class="mute small">${tr("Выбор сохранится у игрока, и в следующий раз значок поставится сам.")}</p><div class="foot"><button type="button" data-x>${tr("Закрыть")}</button></div></form>`);
+  dlg.querySelector("form").onchange=x=>{const v=x.target.value;dlg.close();change(()=>{const e=list(bid).find(e=>e[0]===pid&&e[1]===role);if(e)e[2]=v;if(v)P(pid)["t"+k]=v})}}
+function editDlg(p){
+  openDlg(`<form><h2>${tr(p?"Изменить игрока":"Новый игрок")}</h2><label class="f">${tr("Ник")}<input name="n" required maxlength="40" value="${esc(p?p.name:"")}"></label><label class="f">${tr("Сила, млн")}<input name="w" inputmode="decimal" value="${p&&p.power||""}"></label>${pickRow("tr",tr("Чем собирает ралли"),p&&p.tr,"r")}${pickRow("tg",tr("Чем стоит в гарнизоне"),p&&p.tg,"g")}<label class="f">${tr("Состав")}<select name="b">${STN.map((x,i)=>`<option value="${i}" ${(p?p.st:cnt(S,0)<30?0:2)===i?"selected":""}>${tr(x)}</option>`).join("")}</select></label><div class="foot">${p?`<button type="button" id="del" style="margin-right:auto">${tr("Удалить игрока")}</button>`:""}<button type="button" data-x>${tr("Отмена")}</button><button class="main">${tr("Сохранить")}</button></div></form>`);
+  const f=dlg.querySelector("form");f.onsubmit=e=>{e.preventDefault();const n=f.n.value.trim();if(!n)return;
+    change(()=>{const o={name:n,power:num(f.w.value),tr:f.tr.value,tg:f.tg.value,st:+f.b.value};if(p){Object.assign(P(p.id),o);S.ph.forEach(d=>Object.values(d.a).forEach(l=>l.forEach(e=>{if(e[0]===p.id&&!e[2]&&MARCH(e[1]))e[2]=o["t"+kd(e[1])]})))}else S.players.push({id:uid(),...o})});dlg.close()};
+  if(p)$("#del").onclick=()=>{change(()=>{S.players=S.players.filter(x=>x.id!==p.id);S.ph.forEach(d=>B.forEach(b=>drop(d,b.id,p.id)))});dlg.close();toast(tr("Игрок удалён. Вернуть: «Отменить»"))}}
+$("#bAdd").onclick=()=>editDlg(null);
+function addMany(txt){const have=new Set(S.players.map(p=>p.name.toLowerCase()));let n=0;
+  txt.split(/\r?\n/).forEach(r=>{let s=r.trim().replace(/^\[[^\]]{1,6}\]\s*/,""),w=null;const m=s.match(/^(.*?)\s*[;,\t]\s*(\d+(?:[.,]\d+)?)\s*[mMмМ]?$/);if(m&&m[1]){s=m[1].trim();w=num(m[2])}
+    s=s.slice(0,40);const old=s&&S.players.find(p=>p.name.toLowerCase()===s.toLowerCase());if(old&&w)old.power=w;if(!s||have.has(s.toLowerCase()))return;have.add(s.toLowerCase());S.players.push({id:uid(),name:s,power:w,tr:"",tg:"",st:cnt(S,0)<30?0:cnt(S,1)<10?1:2});n++});return n}
+$("#bBulk").onclick=()=>{openDlg(`<h2>${tr("Вставить список")}</h2><p class="mute">${tr("Один ник в строке. Силу в миллионах можно дописать через запятую. После 30 человек остальные попадут в замену, а после 10 замен в альянс.")}</p><textarea id="bulk" rows="12" placeholder="Player One, 85&#10;Player Two, 62&#10;Player Three" aria-label="${tr("Список игроков")}"></textarea><div class="foot"><button data-x>${tr("Отмена")}</button><button class="main" id="bulkOk">${tr("Добавить")}</button></div>`);
+  $("#bulkOk").onclick=()=>{const t=$("#bulk").value;let n=0;change(()=>{n=addMany(t)});dlg.close();toast(tr("Добавлено игроков: {0}",n))}};
+
+/* ---------- текст, картинка, файл ---------- */
+const when=()=>S.when?S.when.replace(/^(\d+)-(\d+)-(\d+)T/,"$3.$2.$1 "):"";
+function planText(phs,by,L){const o=[["ROOTS OF WAR",S.name,when()].filter(Boolean).join(" | ")];
+  if(by==="p"){S.players.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(p=>{const l=phs.flatMap(i=>{const t=tasks(p.id,i);return t.length?[`  ${tr("Этап")} ${i+1}: `+t.map(x=>`${bn(x.b,L)} (${[R[x.r][L],x.t&&tr(TN[x.t])].filter(Boolean).join(", ").toLocaleLowerCase(L)})`).join("; ")]:[]});if(l.length)o.push("",p.name,...l)})}
+  else phs.forEach(i=>{o.push("",`=== ${tr("Этап")} ${i+1}: ${PH[L][i]} ===`);let any=0;
+    B.forEach(b=>{const l=list(b.id,i),n=S.ph[i].n[b.id];if(!l.length&&!n)return;any=1;o.push("",bn(b,L));
+      RK.forEach(r=>{const x=l.filter(e=>e[1]===r).map(nt);if(x.length)o.push(`  ${R[r][L]}: ${x.join(", ")}`)});if(n)o.push(`  ${tr("Заметка")}: ${n}`)});
+    if(!any)o.push(tr("Нет назначений"))});
+  return o.join("\n")}
+$("#bText").onclick=()=>{openDlg(`<h2>${tr("Текст для чата")}</h2><div class="row" style="margin:10px 0"><select id="t1" aria-label="${tr("Этап")}"><option value="c">${tr("Этап")} ${U.ph+1}</option><option value="a">${tr("Все этапы")}</option></select><select id="t2" aria-label="${tr("Группировка")}"><option value="b">${tr("По зданиям")}</option><option value="p">${tr("По игрокам")}</option></select><select id="t3" aria-label="${tr("Язык")}"><option value="en">English</option><option value="ru">Русский</option><option value="tr">Türkçe</option></select></div><textarea id="tt" rows="15" readonly aria-label="${tr("Текст плана")}"></textarea><div class="foot"><button data-x>${tr("Закрыть")}</button><button class="main" id="tc">${tr("Скопировать")}</button></div>`);
+  $("#t3").value=U.lang;const f=()=>{const L=$("#t3").value;$("#tt").value=inL(L,()=>planText($("#t1").value==="c"?[U.ph]:[0,1,2],$("#t2").value,L))};f();["#t1","#t2","#t3"].forEach(s=>$(s).onchange=f);
+  $("#tc").onclick=async()=>{const t=$("#tt");let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){t.select();try{ok=document.execCommand("copy")}catch(_){}}$("#tc").textContent=tr(ok?"Скопировано":"Выдели и скопируй вручную");if(!ok)t.select()}};
+const fn=()=>(S.name||"RoW plan").replace(/[^\p{L}\p{N} ._-]+/gu," ").trim()||"RoW plan";
+let DL=null,hosted=!!(window.claude&&claude.use);if(hosted)claude.use("downloads").then(d=>{DL=d}).catch(()=>{});
+async function save(blob,name){
+  if(hosted){if(!DL)return toast(tr("Здесь сохранить файл нельзя. Открой программу из файла"));try{await DL.save({filename:name,data:blob});toast(tr("Файл сохранён"))}catch(e){}return}
+  if(mob()&&navigator.canShare)try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast(tr("Файл сохранён"))}
+function wrap(t,w,s){const out=[];let l="";for(const x of t.split(/\s+/)){const n=l?l+" "+x:x;if(tw(n,s)>w&&l){out.push(l);l=x}else l=n}if(l)out.push(l);return out}
+function sheet(ph){ // карта и полный список под ней
+  const L=U.lang,col=[0,0,0],top=80+H+24;let body="";
+  B.forEach(b=>{const l=list(b.id,ph),n=S.ph[ph].n[b.id];if(!l.length&&!n)return;const c=col.indexOf(Math.min(...col)),x=30+c*522;let y=top+col[c]+24;
+    body+=T(x,y,24,"#f0bf52",bn(b),'font-weight="700"');
+    RK.forEach(r=>{const q=l.filter(e=>e[1]===r).map(nt);if(q.length)wrap(R[r][L]+": "+q.join(", "),490,20).forEach(t=>{y+=27;body+=T(x,y,20,"#eef2fa",t)})});
+    if(n)wrap(tr("Заметка")+": "+n,490,20).forEach(t=>{y+=27;body+=T(x,y,20,"#a9b7d3",t)});col[c]=y-top+26});
+  const h=top+Math.max(...col)+16,head=[S.name||"Roots of War",`${tr("Этап")} ${ph+1}: ${PH[L][ph]}`,when()].filter(Boolean).join("   |   ");
+  return {h,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}"><rect width="${W}" height="${h}" fill="#0b2224"/><svg y="80" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><image width="${W}" height="${H}" preserveAspectRatio="none" href="${bgImg()}"/>${mapSvg(ph,true)}</svg><rect width="${W}" height="80" fill="#0b2224"/>${T(30,52,32,"#eef2fa",cut(head,1540,32,1),'font-weight="700"')}${body}</svg>`}}
+$("#bPng").onclick=()=>{const {svg,h}=sheet(U.ph),im=new Image(),ph=U.ph;im.onload=()=>{const c=document.createElement("canvas");c.width=W*1.25;c.height=h*1.25;const x=c.getContext("2d");x.scale(1.25,1.25);x.drawImage(im,0,0);
+  c.toBlob(b=>{if(!b)return toast(tr("Не получилось создать картинку"));
+    openDlg(`<h2>${tr("Картинка этапа {0}",ph+1)}</h2><img id="png" alt="${tr("Картинка этапа {0}",ph+1)}"><p class="mute small">${tr("На телефоне можно удерживать картинку, чтобы сохранить или отправить.")}</p><div class="foot"><button data-x>${tr("Закрыть")}</button><button class="main" id="dlp">${tr("Скачать")}</button></div>`);
+    $("#png").src=c.toDataURL("image/jpeg",.9);$("#dlp").onclick=()=>save(b,`${fn()} - ${ph+1}.png`)})};im.onerror=()=>toast(tr("Не получилось создать картинку"));im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)};
+/* сохранённые команды: полный план под названием, загружается целиком или только состав */
+const TK=LS+"-teams";
+function teams(){try{const a=JSON.parse(localStorage.getItem(TK)||"[]");return Array.isArray(a)?a.filter(x=>x&&typeof x.n==="string"&&x.s&&Array.isArray(x.s.players)):[]}catch(e){return []}}
+function putTeams(a){try{localStorage.setItem(TK,JSON.stringify(a));return true}catch(e){toast(tr("Не получилось сохранить: память браузера недоступна"));return false}}
+function loadTeam(x,all){let n;try{n=clean(x.s)}catch(e){return}
+  change(()=>{if(all){S=n;return}
+    const m=new Map(S.players.map(p=>[p.name.toLowerCase(),p.id]));n.players.forEach(p=>{const id=m.get(p.name.toLowerCase());if(id)p.id=id});S.players=n.players;
+    const ok=new Set(n.players.map(p=>p.id));S.ph.forEach(d=>Object.keys(d.a).forEach(b=>{d.a[b]=d.a[b].filter(e=>ok.has(e[0]));if(!d.a[b].length)delete d.a[b]}))});
+  U.sel=null;render();dlg.close();toast(tr("Команда загружена. Вернуть: «Отменить»"))}
+function teamsDlg(){const a=teams();let nm=S.name;if(!nm){let i=1;while(a.some(x=>x.n===tr("Команда")+" "+i))i++;nm=tr("Команда")+" "+i}
+  openDlg(`<h2>${tr("Сохранённые команды")}</h2><form class="row" style="margin-top:12px"><input id="tn" maxlength="40" required aria-label="${tr("Название команды")}" value="${esc(nm)}"><button class="main" style="flex:none">${tr("Сохранить текущую")}</button></form><p class="mute small">${tr("Сохраняются игроки, мощь, войска и расстановка. Если название уже есть, команда обновится.")}</p>
+  ${a.map((x,i)=>`<div class="tm"><div><b>${esc(x.n)}</b> <span class="mute small">${tr("игроков: {0}",x.s.players.length)}${x.d?", "+esc(x.d):""}</span></div><div class="row"><button data-t="${i}" data-k="p">${tr("Только состав")}</button><button data-t="${i}" data-k="a">${tr("С расстановкой")}</button><button data-t="${i}" data-k="d">${tr("Удалить")}</button></div></div>`).join("")||`<p>${tr("Пока ничего не сохранено.")}</p>`}
+  <div class="foot"><button data-x>${tr("Закрыть")}</button></div>`);
+  dlg.querySelector("form").onsubmit=e=>{e.preventDefault();const n=$("#tn").value.trim();if(!n)return;if(!S.players.length)return toast(tr("Сначала добавь игроков"));
+    const t=new Date(),p=v=>String(v).padStart(2,"0"),x={n,d:`${p(t.getDate())}.${p(t.getMonth()+1)}.${t.getFullYear()}`,s:JSON.parse(JSON.stringify(S))},b=teams(),i=b.findIndex(y=>y.n===n);if(i<0)b.unshift(x);else b[i]=x;
+    if(putTeams(b)){teamsDlg();toast(tr("Команда сохранена: {0}",n))}};
+  dlg.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const x=a[+b.dataset.t],k=b.dataset.k;if(k!=="d")return loadTeam(x,k==="a");
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent=tr("Точно удалить?");b.style.borderColor="var(--carn)";return}
+    if(putTeams(a.filter(y=>y!==x)))teamsDlg()})}
+$("#bTeams").onclick=teamsDlg;
+$("#bSave").onclick=()=>{save(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}),fn()+".json")};
+$("#bOpen").onclick=()=>$("#file").click();
+$("#file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const n=clean(JSON.parse(await f.text()));change(()=>{S=n});U.sel=null;U.ph=0;render();toast(tr("План открыт"))}catch(_){toast(tr("Это не файл плана RoW Planner"))}};
+$("#fArrow").onclick=()=>$("#bArrow").click();
+/* вся карта и обратно крупно */
+$("#fAll").onclick=()=>{const r=map.getBoundingClientRect(),full=U.z<=Math.min(r.width/W,r.height/H)*1.02;if(full){U.home=true;U.cx=W/2;U.cy=H/2;view();drawMap()}else $("#zr").click()};
+/* на телефоне этапы стоят в шапке, остальное уходит в меню */
+const mq=matchMedia("(max-width:820px),(max-height:500px)");
+function place(){const h=$("header"),a=$("#acts"),b=$("#bar");if(mq.matches){a.prepend($("#pname"),$("#lang"));h.prepend($("#phases"));a.insertBefore($("#bCopy"),$("#bPng"));a.insertBefore($("#bClear"),$("#bPng"))}
+  else{h.prepend($("#pname"),$("#lang"));b.prepend($("#phases"));b.insertBefore($("#bClear"),$("#zi").parentNode);b.insertBefore($("#bCopy"),$("#bClear"))}U.home=true;render()}
+mq.addEventListener("change",place);tstat();place();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
