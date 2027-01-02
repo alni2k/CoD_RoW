@@ -1,5 +1,5 @@
 // офлайн: всё лежит в памяти телефона, новая версия подтягивается при наличии сети
-const C="row-181290a9",F=["./","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"];
+const C="row-f6d3f0f2",F=["./","map.js","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith("row-")&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET"||new URL(r.url).origin!==location.origin)return;
